@@ -1,0 +1,1231 @@
+/* ============================================================
+   PRODUCT DETAIL PAGE
+   ============================================================
+   Imported by src/pages/products/[slug].astro.
+
+   Ported from frome-product-detail.html — the scrolling image stack with its
+   thumbnail rail, the info column (swatches, finish pills, quantity, delivery
+   accordion), the specs tabs, the room study, the related strip and the
+   lightbox.
+
+   Chrome, foundation, `.product-card` and `.text-link` are excluded: they are
+   shared and live in src/styles/{components,}/. What remains is genuinely
+   page-scoped under the source's `pdp-`, `specs-`, `room-study`, `also-like`
+   and `trust-` prefixes.
+
+   Note the source styled `.btn--add-cart` and `.btn--buy-now` here rather than
+   with the other buttons; they are page-specific CTAs, so that is where they
+   stay.
+   ============================================================ */
+
+.product-hero {
+  padding: 48px 0 96px;
+}
+
+.product-hero__inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--container-px);
+  display: grid;
+  grid-template-columns: 132px minmax(0, 640px) 1fr;
+  gap: 0 28px;
+  align-items: start;
+}
+
+.pdp-thumbs {
+  position: sticky;
+  top: 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pdp-thumbs__btn {
+  width: 132px;
+  height: 132px;
+  overflow: hidden;
+  background: transparent;
+  cursor: pointer;
+  border: 2px solid transparent;
+  flex-shrink: 0;
+  padding: 0;
+  transition: border-color var(--t-fast);
+}
+
+.pdp-thumbs__btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pdp-thumbs__btn.is-active {
+  border-color: #d9d9d9;
+}
+
+.pdp-thumbs__btn:hover:not(.is-active) {
+  border-color: var(--color-warm-stone);
+}
+
+.pdp-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pdp-stack__item {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--color-soft-sand);
+}
+
+.pdp-stack__item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s ease;
+}
+
+.pdp-stack__item:hover img {
+  transform: scale(1.03);
+}
+
+.pdp-stack__badge {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  background: var(--color-clay-brown);
+  color: var(--color-paper-white);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  z-index: 2;
+}
+
+.pdp-stack__item {
+  cursor: zoom-in;
+}
+
+.pdp-stack__item.is-zooming img {
+  transform: scale(2.2);
+  transition: transform .18s ease-out;
+}
+
+.pdp-stack__item:focus-visible {
+  outline: 2px solid var(--color-clay-brown);
+  outline-offset: 3px;
+}
+
+.pdp-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px clamp(16px, 6vw, 96px);
+  background: rgba(20, 19, 18, .92);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--t-med), visibility var(--t-med);
+}
+
+.pdp-lightbox.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.pdp-lightbox__stage {
+  margin: 0;
+  max-width: min(880px, 100%);
+  max-height: 80vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pdp-lightbox__stage img {
+  max-width: 100%;
+  max-height: 80vh;
+  object-fit: contain;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .5);
+  transform: scale(.96);
+  transition: transform var(--t-med);
+  cursor: zoom-in;
+}
+
+.pdp-lightbox.is-open .pdp-lightbox__stage img {
+  transform: scale(1);
+}
+
+.pdp-lightbox.is-open .pdp-lightbox__stage img.is-zoomed {
+  transform: scale(1.9);
+  transition: transform .18s ease-out;
+  cursor: zoom-out;
+}
+
+.pdp-lightbox__close,
+    .pdp-lightbox__nav {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(247, 243, 236, .25);
+  background: rgba(247, 243, 236, .06);
+  color: var(--color-paper-white);
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+}
+
+.pdp-lightbox__close:hover,
+    .pdp-lightbox__nav:hover {
+  background: var(--color-clay-brown);
+  border-color: var(--color-clay-brown);
+  color: var(--color-paper-white);
+}
+
+.pdp-lightbox__close:focus-visible,
+    .pdp-lightbox__nav:focus-visible {
+  outline: 2px solid var(--color-clay-brown);
+  outline-offset: 2px;
+}
+
+.pdp-lightbox__close {
+  top: 24px;
+  right: 24px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.pdp-lightbox__nav {
+  top: 50%;
+  transform: translateY(-50%);
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+}
+
+.pdp-lightbox__nav--prev {
+  left: clamp(12px, 3vw, 40px);
+}
+
+.pdp-lightbox__nav--next {
+  right: clamp(12px, 3vw, 40px);
+}
+
+.pdp-lightbox__counter {
+  position: absolute;
+  top: 30px;
+  left: 32px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: var(--color-warm-stone);
+}
+
+.pdp-lightbox__thumbs {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  padding: 8px;
+  max-width: 92vw;
+  overflow-x: auto;
+}
+
+.pdp-lightbox__thumb {
+  width: 60px;
+  height: 60px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  overflow: hidden;
+  background: none;
+  cursor: pointer;
+  opacity: .55;
+  transition: opacity var(--t-fast), border-color var(--t-fast);
+}
+
+.pdp-lightbox__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pdp-lightbox__thumb:hover {
+  opacity: .85;
+}
+
+.pdp-lightbox__thumb.is-active {
+  opacity: 1;
+  border-color: var(--color-clay-brown);
+}
+
+body.pdp-lightbox-open {
+  overflow: hidden;
+}
+
+.pdp-info {
+  position: sticky;
+  top: 96px;
+}
+
+.pdp-info__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.pdp-info__label {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--color-clay-brown);
+}
+
+.pdp-info__label-sep {
+  width: 1px;
+  height: 12px;
+  background: var(--color-warm-stone);
+}
+
+.pdp-info__category {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--color-olive-gray);
+}
+
+.pdp-info__name {
+  font-family: var(--font-heading);
+  font-size: 62px;
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -1.2px;
+  color: var(--color-ink-black);
+  margin-bottom: 14px;
+}
+
+.pdp-info__tagline {
+  font-family: var(--font-heading);
+  font-size: 19px;
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--color-olive-gray);
+  margin-bottom: 28px;
+}
+
+.pdp-info__price-row {
+  margin-bottom: 8px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #d9d9d9;
+}
+
+.pdp-info__price {
+  font-family: var(--font-body);
+  font-size: 40px;
+  font-weight: 700;
+  color: var(--color-ink-black);
+  letter-spacing: -0.5px;
+}
+
+.pdp-info__price--was {
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--color-warm-stone);
+  text-decoration: line-through;
+  margin-left: 10px;
+}
+
+.pdp-info__vat {
+  font-size: 13px;
+  font-weight: 400;
+  color: #505050;
+  margin-top: 8px;
+  margin-bottom: 28px;
+}
+
+.pdp-option {
+  margin-bottom: 24px;
+}
+
+.pdp-option__label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--color-ink-black);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pdp-option__selected {
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--color-olive-gray);
+  font-size: 13px;
+}
+
+.pdp-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pdp-swatch {
+  width: 40px;
+  height: 40px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  position: relative;
+  transition: border-color var(--t-fast), transform var(--t-fast);
+}
+
+.pdp-swatch:hover {
+  transform: scale(1.08);
+}
+
+.pdp-swatch.is-active {
+  border-color: var(--color-ink-black);
+}
+
+.pdp-swatch[title]::after {
+  content: attr(title);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--color-ink-black);
+  color: var(--color-paper-white);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--t-fast);
+}
+
+.pdp-swatch:hover[title]::after {
+  opacity: 1;
+}
+
+.pdp-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pdp-pill {
+  padding: 8px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  border: 1px solid var(--color-warm-stone);
+  background: transparent;
+  color: var(--color-ink-black);
+  cursor: pointer;
+  transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+}
+
+.pdp-pill:hover {
+  border-color: var(--color-ink-black);
+}
+
+.pdp-pill.is-active {
+  background: var(--color-ink-black);
+  border-color: var(--color-ink-black);
+  color: var(--color-paper-white);
+}
+
+.pdp-pill.is-unavailable {
+  opacity: 0.35;
+  pointer-events: none;
+  text-decoration: line-through;
+}
+
+.pdp-purchase {
+  margin-top: 8px;
+}
+
+.pdp-qty-row {
+  display: contents;
+}
+
+.pdp-qty {
+  display: inline-flex;
+  align-items: center;
+  background: var(--color-soft-sand);
+  border: none;
+  height: 54px;
+  border-radius: 999px;
+  padding: 0 8px;
+}
+
+.pdp-qty__btn {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 300;
+  color: var(--color-ink-black);
+  border-radius: 50%;
+  transition: color var(--t-fast);
+}
+
+.pdp-qty__btn:hover {
+  color: var(--color-clay-brown);
+}
+
+.pdp-qty__val {
+  width: 36px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+  border: none;
+  background: none;
+  font-family: var(--font-body);
+  color: var(--color-ink-black);
+  -moz-appearance: textfield;
+}
+
+.pdp-qty__val::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+}
+
+.pdp-cta-stack {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  gap: 10px;
+}
+
+.pdp-cta-stack .pdp-qty-row {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.pdp-cta-stack .pdp-wishlist-btn {
+  grid-column: 1 / -1;
+}
+
+.pdp-wishlist-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  color: var(--color-ink-black);
+  border: none;
+  background: none;
+  transition: color var(--t-fast);
+  width: 100%;
+}
+
+.pdp-wishlist-btn:hover {
+  color: var(--color-clay-brown);
+}
+
+.pdp-lead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  background: #EFF6EE;
+  margin-top: 16px;
+}
+
+.pdp-lead__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4A9B5F;
+  flex-shrink: 0;
+}
+
+.pdp-lead__text {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-ink-black);
+}
+
+.pdp-lead__text strong {
+  font-weight: 700;
+}
+
+.pdp-delivery-strip {
+  margin-top: 20px;
+  border-top: 1px solid #d9d9d9;
+}
+
+.pdp-delivery-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid #d9d9d9;
+  cursor: pointer;
+}
+
+.pdp-delivery-item__left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pdp-delivery-item__icon {
+  color: var(--color-olive-gray);
+  flex-shrink: 0;
+}
+
+.pdp-delivery-item__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-ink-black);
+}
+
+.pdp-delivery-item__sub {
+  font-size: 14px;
+  font-weight: 400;
+  color: #6a6a6a;
+  margin-top: 2px;
+}
+
+.pdp-delivery-item__chevron {
+  color: var(--color-warm-stone);
+  transition: transform var(--t-fast);
+}
+
+.pdp-delivery-item.is-open .pdp-delivery-item__chevron {
+  transform: rotate(180deg);
+}
+
+.pdp-delivery-body {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--color-olive-gray);
+  padding: 0 0 16px 36px;
+  display: none;
+}
+
+.pdp-delivery-item.is-open+.pdp-delivery-body {
+  display: block;
+}
+
+.specs-section {
+  padding: var(--section-py) 0;
+}
+
+.specs-section__inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--container-px);
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: 80px;
+  align-items: start;
+}
+
+.specs-section__left {
+  position: sticky;
+  top: 96px;
+}
+
+.specs-section__eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--color-clay-brown);
+  margin-bottom: 16px;
+}
+
+.specs-section__heading {
+  font-family: var(--font-heading);
+  font-size: 42px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.6px;
+  color: var(--color-ink-black);
+  margin-bottom: 20px;
+}
+
+.specs-section__intro {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.7;
+  color: var(--color-olive-gray);
+}
+
+.specs-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid #d9d9d9;
+  margin-bottom: 0;
+}
+
+.specs-tab {
+  padding: 12px 0;
+  margin-right: 28px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  color: var(--color-warm-stone);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: color var(--t-fast), border-color var(--t-fast);
+  position: relative;
+  bottom: -1px;
+}
+
+.specs-tab:hover {
+  color: var(--color-ink-black);
+}
+
+.specs-tab.is-active {
+  color: var(--color-ink-black);
+  border-bottom-color: var(--color-clay-brown);
+}
+
+.specs-panel {
+  display: none;
+  padding: 32px 0;
+}
+
+.specs-panel.is-active {
+  display: block;
+}
+
+.specs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+}
+
+.specs-row {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 0;
+  border-bottom: 1px solid #d9d9d9;
+  gap: 4px;
+}
+
+.specs-row:nth-child(odd) {
+  padding-right: 32px;
+}
+
+.specs-row:nth-child(even) {
+  padding-left: 32px;
+  border-left: 1px solid #d9d9d9;
+}
+
+.specs-row__label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: #626262;
+}
+
+.specs-row__value {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--color-ink-black);
+}
+
+.specs-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.specs-list-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid #d9d9d9;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--color-ink-black);
+}
+
+.specs-list-item::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-clay-brown);
+  flex-shrink: 0;
+  margin-top: 8px;
+}
+
+.specs-dims {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.specs-dim-card {
+  background: #f6f6f6;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.specs-dim-card__label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--color-warm-stone);
+}
+
+.specs-dim-card__val {
+  font-family: var(--font-heading);
+  font-size: 32px;
+  font-weight: 500;
+  color: var(--color-ink-black);
+}
+
+.specs-dim-card__unit {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--color-olive-gray);
+}
+
+.room-study {
+  padding: var(--section-py) 0;
+  background: #f6f6f6;
+}
+
+.room-study__inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--container-px);
+}
+
+.room-study__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 48px;
+}
+
+.room-study__eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--color-clay-brown);
+  margin-bottom: 12px;
+}
+
+.room-study__heading {
+  font-family: var(--font-heading);
+  font-size: 46px;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.8px;
+  color: var(--color-ink-black);
+}
+
+.room-study__grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 16px;
+}
+
+.room-study__main {
+  grid-row: 1 / 3;
+  position: relative;
+  overflow: hidden;
+  background: var(--color-soft-sand);
+}
+
+.room-study__main-img {
+  overflow: hidden;
+  height: 100%;
+}
+
+.room-study__main-img img {
+  transition: transform 0.8s ease;
+}
+
+.room-study__main-img:hover img {
+  transform: scale(1.04);
+}
+
+.room-study__main-caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 24px;
+  background: linear-gradient(to top, rgba(31, 30, 27, 0.8) 0%, transparent 100%);
+}
+
+.room-study__main-caption-text {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 500;
+  font-style: italic;
+  color: var(--color-paper-white);
+}
+
+.room-study__side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.room-study__sub {
+  overflow: hidden;
+  background: var(--color-soft-sand);
+  position: relative;
+}
+
+.room-study__sub-img {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+.room-study__sub-img img {
+  transition: transform 0.6s ease;
+}
+
+.room-study__sub-img:hover img {
+  transform: scale(1.05);
+}
+
+.room-study__sub-label {
+  padding: 12px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--color-olive-gray);
+  border-top: 1px solid #ffffff;
+  background: #ffffff;
+}
+
+.also-like {
+  padding: var(--section-py) 0;
+}
+
+.also-like__inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--container-px);
+}
+
+.also-like__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 48px;
+}
+
+.also-like__eyebrow {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--color-olive-gray);
+  margin-bottom: 10px;
+}
+
+.also-like__heading {
+  font-family: var(--font-heading);
+  font-size: 48px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.5px;
+  color: var(--color-ink-black);
+}
+
+.also-like__heading em {
+  font-style: italic;
+  color: var(--color-clay-brown);
+}
+
+.also-like__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 28px;
+}
+
+@media (max-width: 640px) {
+  .pdp-lightbox__nav {
+    width: 42px;
+    height: 42px;
+  }
+
+  .pdp-lightbox__thumb {
+    width: 48px;
+    height: 48px;
+  }
+
+  .pdp-lightbox__stage img,
+      .pdp-lightbox.is-open .pdp-lightbox__stage img {
+    max-height: 66vh;
+  }
+}
+
+@media (max-width: 1200px) {
+  .also-like__grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+
+  .also-like__heading {
+    font-size: 40px;
+  }
+
+  .product-hero__inner {
+    grid-template-columns: 108px minmax(0, 560px) 1fr;
+    gap: 0 20px;
+  }
+
+  .pdp-info__name {
+    font-size: 50px;
+  }
+
+  .pdp-info__price {
+    font-size: 34px;
+  }
+
+  .specs-section__inner {
+    gap: 56px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .product-hero__inner {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .pdp-thumbs {
+    position: static;
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 8px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .pdp-thumbs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pdp-thumbs__btn {
+    width: 92px;
+    height: 92px;
+    flex-shrink: 0;
+  }
+
+  .pdp-info {
+    position: static;
+  }
+
+  .specs-section__inner {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .specs-section__left {
+    position: static;
+  }
+
+  .room-study__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .room-study__main {
+    grid-row: auto;
+  }
+
+  .room-study__side {
+    flex-direction: row;
+  }
+
+  .room-study__sub-img {
+    aspect-ratio: 1 / 1;
+  }
+}
+
+@media (max-width: 480px) {
+  .pdp-thumbs__btn {
+    width: 60px;
+    height: 60px;
+  }
+
+  .room-study__heading {
+    font-size: 34px;
+  }
+}
+
+/* ── Page CTAs ─────────────────────────────────────────────────────────
+   `.btn--add-cart` and `.btn--buy-now` extend the shared `.btn` from
+   src/styles/buttons.css but appear only on this page, so they live here
+   rather than widening the shared button file. The grid placements pair with
+   `.pdp-cta-stack` above.
+
+   `.btn--full` is NOT repeated — buttons.css already carries it, and its
+   `justify-content: center` moved onto `.btn` itself in M2. */
+
+.btn--add-cart {
+  background: var(--color-soft-sand);
+  color: var(--color-ink-black);
+  border-color: var(--color-soft-sand);
+}
+
+.btn--add-cart:hover {
+  background: #c9bba9;
+  border-color: #c9bba9;
+}
+
+.btn--add-cart:disabled {
+  background: var(--color-soft-sand);
+  color: var(--color-warm-stone);
+  cursor: not-allowed;
+}
+
+.btn--buy-now {
+  background: var(--color-clay-brown);
+  color: var(--color-paper-white);
+  border-color: var(--color-clay-brown);
+  font-weight: 700;
+}
+
+.btn--buy-now:hover {
+  background: #8a4f31;
+  border-color: #8a4f31;
+}
+
+.pdp-cta-stack .btn--add-cart {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.pdp-cta-stack .btn--buy-now {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+/* A finish the source marked unavailable but left fully selectable. The
+   variant matrix now knows it is unbuyable (see theme-adapter.ts); this makes
+   the control say so too. */
+.pdp-pill[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+/* Grid children default to `min-width: auto` and so refuse to shrink below
+   their own content's intrinsic width. On a 360px phone the specs column
+   insisted on 333px inside a 320px track and pushed the page sideways. See the
+   identical note in home.css — this is the same trap, twice. */
+.specs-section__inner > * {
+  min-width: 0;
+}
+
+/* Same `min-width: auto` trap on the product hero grid: at 320px the gallery
+   and info columns each insisted on ~298px inside a 280px track. */
+.product-hero__inner > * {
+  min-width: 0;
+}
+
+/* The CTA grid is `auto 1fr` — the quantity stepper, then Add to Cart. Its
+   children are `min-width: auto` like every other grid item, so on a 320px
+   screen the buttons refused to compress and pushed the page 3px sideways.
+   The same one-line release valve as elsewhere in this file. */
+.pdp-cta-stack > * {
+  min-width: 0;
+}
+
+/* ── Purchase row on small screens ─────────────────────────────────────
+   The row is `[quantity] [Add to Cart]`. The button's label — "Add to Cart ·
+   €1,480" — needs 217px on one line, and the quantity stepper takes a fixed
+   128px, so below roughly 395px the button is handed less than it needs and
+   the label breaks across two lines mid-phrase.
+
+   Stacking at 480px rather than at the measured 395px is deliberate: the price
+   is part of the label, so a longer one (a five-figure sum, a wider currency
+   symbol) would re-break a layout tuned to the exact current string. The
+   margin is the point. */
+@media (max-width: 480px) {
+  .pdp-cta-stack {
+    grid-template-columns: 1fr;
+  }
+
+  /* The explicit placements have to go with the column they referred to.
+     `.btn--add-cart` is pinned to `grid-column: 2` further up this file, and a
+     column-2 placement on a one-column grid creates an IMPLICIT second column
+     — so the track list stayed two wide and the stack never collapsed, even
+     though `grid-template-columns: 1fr` was applying correctly. */
+  .pdp-cta-stack .pdp-qty-row,
+  .pdp-cta-stack .btn--add-cart,
+  .pdp-cta-stack .btn--buy-now,
+  .pdp-cta-stack .pdp-wishlist-btn {
+    grid-column: 1;
+  }
+
+  /* The rows are restated, not left to auto-placement. `.btn--buy-now` is
+     pinned to `grid-row: 2` further up the file, so with add-to-cart on auto
+     it claimed that row first and the two buttons swapped order — Buy It Now
+     appearing above Add to Cart. Order matters here: the primary action is
+     Add to Cart. */
+  .pdp-cta-stack .pdp-qty-row {
+    grid-row: 1;
+  }
+
+  .pdp-cta-stack .btn--add-cart {
+    grid-row: 2;
+  }
+
+  .pdp-cta-stack .btn--buy-now {
+    grid-row: 3;
+  }
+
+  .pdp-cta-stack .pdp-wishlist-btn {
+    grid-row: 4;
+  }
+
+  /* Without this the stepper stretches to the full row, which reads as an
+     input rather than a compact control. */
+  .pdp-qty {
+    justify-self: start;
+  }
+}

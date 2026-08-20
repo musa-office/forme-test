@@ -1,0 +1,51 @@
+---
+/**
+ * /401 — where a failed or expired sign-in link lands.
+ *
+ * Every failure reason gives the same next step (ask for a new link), because
+ * the causes are not distinguishable to the visitor and should not be:
+ * "expired" and "forged" are deliberately answered identically by
+ * `readMagicToken`, so telling them apart here would undo that.
+ *
+ * The `reason` parameter only changes the wording, never the options.
+ */
+import PageLayout from '@/layouts/PageLayout.astro';
+import '@/styles/pages/error.css';
+
+export const prerender = false;
+
+const reason = Astro.url.searchParams.get('reason');
+
+const MESSAGES: Record<string, string> = {
+  disabled: 'Accounts are switched off on this site.',
+  missing: 'That link was incomplete.',
+  invalid: 'That sign-in link has expired or has already been used.',
+};
+
+const message = MESSAGES[reason ?? ''] ?? 'You need to be signed in to see that page.';
+const canRetry = reason !== 'disabled';
+---
+
+<PageLayout title="Sign-in needed — Forme" description="This page needs a valid sign-in link.">
+  <section class="err">
+    <div class="container err__layout">
+      <div class="err__inner">
+        <h1 class="err__title">Not signed <em>in</em></h1>
+        <p class="err__lead">{message}</p>
+
+        <div class="err__actions">
+          {canRetry && <a href="/account" class="btn btn--primary">Get a new link</a>}
+          <a href="/shop" class="btn btn--secondary">Continue shopping</a>
+        </div>
+
+        <nav class="err__links" aria-label="Suggested pages">
+          <a href="/" class="err__link">Home</a>
+          <a href="/journal" class="err__link">Journal</a>
+          <a href="/contact" class="err__link">Get in touch</a>
+        </nav>
+      </div>
+
+      <p class="err__code" aria-hidden="true">401</p>
+    </div>
+  </section>
+</PageLayout>

@@ -1,0 +1,104 @@
+---
+/**
+ * Account dropdown, anchored under the header's account button.
+ *
+ * Rendered INSIDE <Header>, not in <SiteOverlays> with the other panels. Its
+ * CSS positions it with `position: absolute; top: calc(100% + 12px)` against
+ * `.edi-account-wrap` — moving it to a global overlay container would resolve
+ * that against the page instead and drop the panel in the wrong place.
+ *
+ * THE PASSWORD FIELD IS GONE.
+ *
+ * The source rendered email and password inputs, a "Sign In" button and a
+ * "Forgot password?" link, none of which submitted anywhere. Rebuilding that
+ * would mean storing password hashes, handling resets, and owning a breach
+ * risk — for a furniture shop whose only reason to have accounts is looking up
+ * past orders.
+ *
+ * A magic link proves control of the inbox, which is the same thing a password
+ * reset proves, without anything to store or leak. See docs/ACCOUNTS.md.
+ *
+ * The panel is header chrome and therefore prerendered, so it cannot know
+ * whether the visitor is signed in. It links to /account, which does.
+ */
+import Icon from '@/components/ui/Icon.astro';
+---
+
+<div class="edi-account-drop" id="ediAccountDrop" role="dialog" aria-label="Account" aria-hidden="true">
+  <div class="edi-account-drop__head">
+    <p class="edi-account-drop__title">Your account</p>
+    <p class="edi-account-drop__sub">Sign in with a link — no password</p>
+  </div>
+
+  <div class="edi-account-drop__body">
+    <form id="ediAccountForm" novalidate>
+      <div class="edi-field">
+        <label for="ediEmail">Email</label>
+        <input type="email" id="ediEmail" name="email" placeholder="you@example.com" autocomplete="email" required />
+      </div>
+      <button class="edi-account-drop__signin" type="submit">Email me a sign-in link</button>
+    </form>
+
+    <p class="edi-account-drop__msg" id="ediAccountMsg" role="status"></p>
+
+    <div class="edi-account-drop__divider">or</div>
+    <a class="edi-account-drop__register" href="/account">Open your account</a>
+  </div>
+
+  <div class="edi-account-drop__links">
+    <a href="/wishlist" class="edi-account-drop__link">
+      <Icon name="heart" size={16} />
+      Wishlist
+    </a>
+    <a href="/account" class="edi-account-drop__link">
+      <Icon name="cart" size={16} />
+      Orders &amp; billing
+    </a>
+  </div>
+</div>
+
+<script>
+  // The same endpoint /account uses. Kept here so a shopper can sign in from
+  // any page without losing the one they are on.
+  const form = document.getElementById('ediAccountForm') as HTMLFormElement | null;
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+
+    const message = document.getElementById('ediAccountMsg');
+    const button = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+    const email = (document.getElementById('ediEmail') as HTMLInputElement).value;
+
+    button.disabled = true;
+    const original = button.textContent;
+    button.textContent = 'Sending…';
+
+    try {
+      const response = await fetch('/api/account/request-link', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const data = (await response.json()) as { devLink?: string; error?: string };
+
+      if (!message) return;
+      if (!response.ok) {
+        message.textContent = data.error ?? 'Something went wrong. Please try again.';
+        return;
+      }
+
+      form.hidden = true;
+      message.innerHTML = data.devLink
+        ? `No email provider is configured — <a href="${data.devLink}">use this link</a>.`
+        : 'Check your inbox. The link expires in 15 minutes.';
+    } catch {
+      if (message) message.textContent = 'Could not reach the server. Please try again.';
+    } finally {
+      button.disabled = false;
+      button.textContent = original;
+    }
+  });
+</script>

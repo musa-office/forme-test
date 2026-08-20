@@ -1,0 +1,92 @@
+/* ============================================================
+   WISHLIST
+   ============================================================
+   Imported by src/pages/wishlist.astro, alongside shop.css for the grid.
+
+   NEW IN THE PORT — the source had a wishlist button on every card and no
+   page for it to save to.
+   ============================================================ */
+
+.wl {
+  padding: 96px 0 var(--section-py);
+}
+
+.wl__head {
+  margin-bottom: 48px;
+}
+
+.wl__eyebrow {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--color-clay-brown);
+  margin-bottom: 14px;
+}
+
+.wl__title {
+  font-family: var(--font-heading);
+  font-size: clamp(40px, 5.5vw, 64px);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -1.4px;
+  color: var(--color-ink-black);
+}
+
+.wl__count {
+  margin-top: 12px;
+  font-size: 16px;
+  color: var(--color-olive-gray);
+}
+
+.wl__empty {
+  padding: 72px 0;
+  max-width: 46ch;
+}
+
+.wl__empty-title {
+  font-family: var(--font-heading);
+  font-size: 32px;
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+
+.wl__empty-text {
+  color: var(--color-olive-gray);
+  line-height: 1.65;
+  margin-bottom: 26px;
+}
+
+.wl__remove {
+  margin-top: 12px;
+  align-self: flex-start;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--color-warm-stone);
+  transition: color var(--t-fast);
+}
+
+.wl__remove:hover {
+  color: var(--color-clay-brown);
+}
+
+.wl__remove:focus-visible {
+  outline: 2px solid var(--color-clay-brown);
+  outline-offset: 2px;
+}
+
+.wl__actions {
+  margin-top: 56px;
+  padding-top: 32px;
+  border-top: 1px solid var(--color-warm-stone);
+}
+
+@media (max-width: 640px) {
+  .wl {
+    padding: 64px 0 var(--section-py);
+  }
+}

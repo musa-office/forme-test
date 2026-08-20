@@ -1,0 +1,108 @@
+/* ============================================================
+   FLAT CONTENT PAGES  (delivery, care, trade, privacy, terms, cookies)
+   ============================================================
+   Imported by src/pages/[page].astro, alongside journal.css — the prose
+   styling is shared with journal posts rather than written twice.
+
+   NEW IN THE PORT. The source linked to all six of these from the footer of
+   every page and shipped none of them.
+   ============================================================ */
+
+.cp {
+  padding: 96px 0 var(--section-py);
+}
+
+.cp__head {
+  max-width: 720px;
+  margin: 0 auto 48px;
+}
+
+.cp__eyebrow {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--color-clay-brown);
+  margin-bottom: 16px;
+}
+
+.cp__title {
+  font-family: var(--font-heading);
+  font-size: clamp(40px, 5.5vw, 64px);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -1.4px;
+  color: var(--color-ink-black);
+}
+
+.cp__lead {
+  margin-top: 20px;
+  font-size: 19px;
+  line-height: 1.6;
+  color: var(--color-olive-gray);
+}
+
+.cp__body {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+/* Deliberately conspicuous — see the note in [page].astro. */
+.cp__placeholder {
+  max-width: 720px;
+  margin: 0 auto 48px;
+  border: 1px dashed var(--color-clay-brown);
+  background: #faf6f1;
+  padding: 22px 26px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--color-olive-gray);
+}
+
+.cp__placeholder-title {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--color-clay-brown);
+  margin-bottom: 8px;
+}
+
+.cp__placeholder code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  background: var(--color-soft-sand);
+  padding: 1px 5px;
+}
+
+/* Markdown tables, which journal posts do not use but the delivery page does. */
+.cp__body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 26px;
+  font-size: 16px;
+}
+
+.cp__body th,
+.cp__body td {
+  text-align: left;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--color-warm-stone);
+}
+
+.cp__body th {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--color-olive-gray);
+}
+
+@media (max-width: 640px) {
+  .cp {
+    padding: 64px 0 var(--section-py);
+  }
+}

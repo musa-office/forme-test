@@ -1,0 +1,70 @@
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================
+
+   The source theme redeclared this identical block in all seven .html files.
+   Five of them matched byte-for-byte; the two divergences are handled below.
+   This is now the single source of truth — change a value here and every page
+   follows.
+
+   `tailwind.config.js` maps utility names onto these same variables, so
+   utility classes and the ported BEM layer can never drift apart.
+   ============================================================ */
+
+:root {
+  --color-paper-white: #f7f3ec;
+  --color-ink-black: #1f1e1b;
+  --color-clay-brown: #a0603d;
+  --color-soft-sand: #ddd1c1;
+  --color-olive-gray: #6f735e;
+  --color-warm-stone: #b8aa9a;
+  --color-charcoal-green: #34382f;
+
+  /* --font-cormorant / --font-satoshi are emitted by Astro's Fonts API (see
+     astro.config.mjs) and include the auto-generated metric-matched fallbacks,
+     so text does not reflow when the webfont lands. The theme's own two names
+     are aliases onto them, which keeps every ported rule readable as
+     `var(--font-heading)` exactly as it was written by hand. */
+  --font-heading: var(--font-cormorant), Georgia, serif;
+  --font-body: var(--font-satoshi), 'Inter', system-ui, sans-serif;
+
+  --section-py: 120px;
+  --container-px: 48px;
+  --gap: 32px;
+  --container-max: 1440px;
+
+  --t-fast: 150ms ease;
+  --t-med: 220ms ease;
+}
+
+/* The source's two breakpoints, unchanged. frome-checkout.html declared only
+   the --container-px steps; carrying the full set costs nothing because that
+   page simply never reads the others. */
+@media (max-width: 1024px) {
+  :root {
+    --section-py: 90px;
+    --container-px: 32px;
+    --gap: 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --section-py: 72px;
+    --container-px: 20px;
+    --gap: 20px;
+  }
+}
+
+/* ── Contact page palette ──────────────────────────────────────────────
+   frome-contact.html deliberately ran a cooler, higher-contrast palette:
+   pure-white paper and a light grey warm-stone (its hairlines and rules read
+   as grey rather than tan). That is the one genuine per-page token override in
+   the theme, so it survives the consolidation — scoped to the body class
+   rather than duplicated into a second :root block.
+
+   Pages set this via `<BaseLayout bodyClass="page-contact">`. */
+body.page-contact {
+  --color-paper-white: #ffffff;
+  --color-warm-stone: #e3e3e3;
+}

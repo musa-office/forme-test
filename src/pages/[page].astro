@@ -1,0 +1,68 @@
+---
+/**
+ * Flat content pages: /delivery, /care, /trade, /privacy, /terms, /cookies.
+ *
+ * The source theme linked to every one of these from the footer of every page
+ * and shipped none of them — seven dead links on all seven pages. They are
+ * Markdown now, so a buyer edits copy rather than building templates.
+ *
+ * This is a catch-all at the site root, so it is matched only after every
+ * explicit route. Adding `src/content/pages/returns.md` creates `/returns`
+ * with no code change.
+ */
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import PageLayout from '@/layouts/PageLayout.astro';
+import '@/styles/pages/journal.css';
+import '@/styles/pages/content-page.css';
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const entries = await getCollection('pages', ({ data }) => !data.draft);
+  return entries.map((entry) => ({ params: { page: entry.id }, props: { entry } }));
+};
+
+interface Props {
+  entry: CollectionEntry<'pages'>;
+}
+
+const { entry } = Astro.props as Props;
+const { Content } = await render(entry);
+const { title, eyebrow, lead, placeholder } = entry.data;
+---
+
+<PageLayout
+  title={`${title} — Forme`}
+  description={lead ?? title}
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: title }]}
+>
+  <article class="cp">
+    <div class="container">
+      <header class="cp__head">
+        {eyebrow && <p class="cp__eyebrow">{eyebrow}</p>}
+        <h1 class="cp__title">{title}</h1>
+        {lead && <p class="cp__lead">{lead}</p>}
+      </header>
+
+      {
+        /* Visible on purpose. A draft privacy policy that looks finished is
+           worse than no privacy policy — this makes it impossible to ship one
+           by accident. Remove `placeholder: true` from the front matter once
+           the copy has been reviewed. */
+        placeholder && (
+          <aside class="cp__placeholder" role="note">
+            <p class="cp__placeholder-title">Placeholder copy</p>
+            <p>
+              This page ships with the theme as a starting point. Have it reviewed and replace it before you take
+              real orders — then remove <code>placeholder: true</code> from
+              <code>src/content/pages/{entry.id}.md</code>.
+            </p>
+          </aside>
+        )
+      }
+
+      <div class="jr-prose cp__body">
+        <Content />
+      </div>
+    </div>
+  </article>
+</PageLayout>

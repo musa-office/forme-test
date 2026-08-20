@@ -1,0 +1,91 @@
+---
+/**
+ * /changelog
+ *
+ * NEW IN THE PORT. A theme that ships updates needs somewhere to say what
+ * changed; a buyer deciding whether to pull a new version reads this before
+ * touching their own files.
+ *
+ * Entries come from src/data/changelog.ts. The top one must match the version
+ * in package.json — see the note there.
+ */
+import PageLayout from '@/layouts/PageLayout.astro';
+import { RELEASES } from '@/data/changelog';
+import { LOCALE } from '@/lib/money';
+import '@/styles/pages/docs-page.css';
+
+const formatDate = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString(LOCALE, {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+
+const current = RELEASES[0]?.version;
+---
+
+<PageLayout
+  title="Changelog — Forme"
+  description="Every release of the Forme theme, what changed in it, and why."
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Changelog' }]}
+>
+  <section class="doc">
+    <div class="container">
+      <div class="doc__inner">
+        <header class="doc__head reveal">
+          <p class="doc__eyebrow">Releases</p>
+          <h1 class="doc__title">What has <em>changed</em></h1>
+          <p class="doc__lead">
+            Every release, newest first. Entries are grouped the way you need to read them — what is new, what moved,
+            and what you should check before pulling the update.
+          </p>
+        </header>
+
+        <div class="doc__section reveal reveal--d1">
+          {
+            RELEASES.map((release) => (
+              <article class:list={['release', release.version === current && 'release--current']}>
+                <span class="release__marker" aria-hidden="true" />
+
+                <div class="release__head">
+                  <h2 class="release__version">{release.version}</h2>
+                  <time class="release__date" datetime={release.date}>
+                    {formatDate(release.date)}
+                  </time>
+                  {release.version === current && <span class="release__tag">Current</span>}
+                </div>
+
+                <p class="release__summary">{release.summary}</p>
+
+                {release.groups.map((group) => (
+                  <div class="release__group">
+                    <h3 class="release__group-title">{group.kind}</h3>
+                    {/* The entries carry <code> for file and variable names —
+                        authored copy, never user input. */}
+                    {group.items.map((item) => (
+                      <p class="release__item" set:html={item} />
+                    ))}
+                  </div>
+                ))}
+              </article>
+            ))
+          }
+        </div>
+
+        <div class="doc-callout reveal">
+          <p class="doc-callout__title">Before you update</p>
+          <p class="doc-callout__text">
+            Your catalog, configuration and photography live in
+            <code>src/content/</code>, <code>src/config/</code> and <code>src/assets/</code>. Nothing in a release
+            touches those, so the usual upgrade is to replace everything else and re-apply your own CSS overrides.
+          </p>
+          <p class="doc-callout__text">
+            Read the <strong>Security</strong> group of every release you are skipping past. Those entries are the ones
+            that change behaviour you may be relying on.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</PageLayout>

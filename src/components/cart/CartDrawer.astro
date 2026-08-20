@@ -1,0 +1,84 @@
+---
+/**
+ * Cart drawer — markup shell.
+ *
+ * M3 ports the structure and styling so the header's cart button opens
+ * something real on every page. M7 wires it to `cart-store.ts`; until then it
+ * renders the empty state, which is the honest thing for a cart with nothing
+ * in it.
+ *
+ * Every value the source hard-coded (`(2 items)`, `€ 2,370.00`, `€ 85`) is
+ * deliberately NOT reproduced here. Those numbers were baked into seven HTML
+ * files and disagreed with the cart page's own totals; the store becomes the
+ * single source in M7. Server-rendering any count would also bake one
+ * visitor's cart into the CDN copy everyone else receives.
+ */
+import Icon from '@/components/ui/Icon.astro';
+
+const TRUST = ['Secure', 'Free Returns', '5-Year Guarantee'];
+---
+
+<aside class="edi-cart" id="ediCart" role="dialog" aria-modal="true" aria-label="Your cart" aria-hidden="true">
+  <div class="edi-cart__head">
+    <h2 class="edi-cart__title">The Edit <span id="ediCartCount"></span></h2>
+    <button class="edi-cart__close" type="button" id="ediCartClose" aria-label="Close cart">
+      <Icon name="close" size={18} />
+    </button>
+  </div>
+
+  {/* Free-delivery progress. Hidden until the store reports a subtotal (M7). */}
+  <div class="edi-cart__ship" id="ediCartShip" hidden>
+    <div class="edi-ship__msg" id="ediShipMsg">
+      <span id="ediShipText"></span>
+    </div>
+    <div class="edi-ship__track">
+      <div class="edi-ship__fill" id="ediShipFill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="edi-cart__content" id="ediCartContent" hidden>
+    <div class="edi-cart__items" id="ediCartItems"></div>
+
+    <div class="edi-cart__promo">
+      <button class="edi-promo-toggle" type="button" id="ediPromoToggle" aria-expanded="false" aria-controls="ediPromoField">
+        Promotional code
+        <Icon name="chevron-right" size={14} />
+      </button>
+      <div class="edi-promo-field" id="ediPromoField">
+        <label class="sr-only" for="ediPromoInput">Promotional code</label>
+        <input id="ediPromoInput" type="text" placeholder="Enter code" autocomplete="off" />
+        <button class="edi-promo-apply" type="button" id="ediPromoApply">Apply</button>
+      </div>
+      <div class="edi-promo-success" id="ediPromoSuccess" role="status">
+        <span id="ediPromoSuccessMsg"></span>
+      </div>
+    </div>
+
+    <div class="edi-cart__summary">
+      <div class="edi-cart__row"><span id="ediSubLabel">Subtotal</span><span id="ediSubtotal"></span></div>
+      <div class="edi-cart__row" id="ediDiscRow" hidden>
+        <span>Promotional code</span><span class="disc-val" id="ediDisc"></span>
+      </div>
+      <div class="edi-cart__row"><span>Delivery</span><span id="ediDelivery"></span></div>
+      <div class="edi-cart__row"><span>Taxes</span><span id="ediTax">Calculated at checkout</span></div>
+      <div class="edi-cart__row edi-cart__row--total"><span>Total</span><span id="ediTotal"></span></div>
+    </div>
+
+    <div class="edi-cart__trust">
+      {TRUST.map((item) => <div class="edi-cart__trust-item">{item}</div>)}
+    </div>
+
+    <div class="edi-cart__footer">
+      <a class="edi-cart__checkout" id="ediCheckoutBtn" href="/checkout">
+        Proceed to Checkout — <span id="ediCheckoutTotal"></span>
+      </a>
+      <a class="edi-cart__view-full" href="/cart">View Full Cart</a>
+    </div>
+  </div>
+
+  <div class="edi-cart__empty" id="ediCartEmpty">
+    <p class="edi-cart__empty-title">Nothing here yet</p>
+    <p class="edi-cart__empty-sub">Discover pieces that complete your interior.</p>
+    <a class="btn btn--primary" href="/shop">Browse the collection</a>
+  </div>
+</aside>

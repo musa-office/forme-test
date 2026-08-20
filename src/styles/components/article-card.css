@@ -1,0 +1,170 @@
+/* ============================================================
+   ARTICLE CARD  +  JOURNAL GRID
+   ============================================================
+   Imported by src/components/ArticleCard.astro.
+
+   Ported from the homepage's S10 journal section. It lives as a component
+   rather than inside the homepage's page CSS because /journal (built in M4)
+   and the homepage (M6) render the same card — the source had no journal page
+   at all, only links to one.
+
+   The last five rules were nested in the homepage's RESPONSIVE — TABLET and
+   RESPONSIVE — MOBILE blocks; they are re-nested under their own media queries
+   here so the component is self-contained.
+   ============================================================ */
+
+.journal {
+  padding: var(--section-py) 0;
+  background: #f6f6f6;
+}
+
+.journal__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 56px;
+  gap: 24px;
+}
+
+.journal__label {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--color-clay-brown);
+  margin-bottom: 14px;
+}
+
+.journal__heading {
+  font-family: var(--font-heading);
+  font-size: 56px;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -1.2px;
+  color: var(--color-ink-black);
+}
+
+.journal__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gap);
+}
+
+.article-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.article-card:focus-visible {
+  outline: 2px solid var(--color-clay-brown);
+  outline-offset: 4px;
+}
+
+.article-card__img-wrap {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--color-soft-sand);
+  margin-bottom: 20px;
+}
+
+.article-card__img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.article-card:hover .article-card__img-wrap img {
+  transform: scale(1.04);
+}
+
+.article-card__meta {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.article-card__cat {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--color-clay-brown);
+}
+
+.article-card__dot {
+  width: 3px;
+  height: 3px;
+  background: var(--color-warm-stone);
+  border-radius: 50%;
+}
+
+.article-card__date {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+  color: #787878;
+}
+
+.article-card__title {
+  font-family: var(--font-heading);
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.3px;
+  color: var(--color-ink-black);
+  margin-bottom: 12px;
+  transition: color var(--t-fast);
+}
+
+.article-card:hover .article-card__title {
+  color: var(--color-clay-brown);
+}
+
+.article-card__excerpt {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--color-olive-gray);
+  margin-bottom: 20px;
+  flex: 1;
+}
+
+@media (max-width: 1024px) {
+  .journal__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .journal__heading {
+    font-size: 46px;
+  }
+}
+
+@media (max-width: 640px) {
+  .journal__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .journal__header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .journal__heading {
+    font-size: 36px;
+  }
+}
+
+/* The image scale on hover is decoration, not information. */
+@media (prefers-reduced-motion: reduce) {
+  .article-card__img-wrap img,
+  .article-card:hover .article-card__img-wrap img {
+    transition: none;
+    transform: none;
+  }
+}

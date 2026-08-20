@@ -1,0 +1,114 @@
+---
+/**
+ * Site footer.
+ *
+ * The one piece of chrome the source got right: once whitespace and comments
+ * are normalised, all seven copies were the same markup. Content now comes
+ * from src/config/site.ts so a shop owner renames a column in one place.
+ *
+ * The rotating badge's `<textPath>` needs an id to reference. The source used
+ * `badge-circle` on six pages and `badge-circle-co` on checkout — almost
+ * certainly to avoid a duplicate-id clash while both existed in one document.
+ * As a single component it appears once per page, so one id is correct.
+ */
+import { FOOTER_COLUMNS, LEGAL_LINKS, SITE, SOCIAL_LINKS } from '@/config/site';
+import { categoriesWithCounts } from '@/data/products';
+import Icon from '@/components/ui/Icon.astro';
+import '@/styles/components/footer.css';
+
+/**
+ * The Collections column is generated from the catalog, not from the static
+ * list — the hard-coded version linked to `/categories/outdoor`, which has no
+ * products and therefore no page. A footer that links to an empty category is
+ * a 404 on every page of the site.
+ *
+ * The other three columns are editorial and stay in site.ts.
+ */
+const categories = await categoriesWithCounts();
+const columns = FOOTER_COLUMNS.map((column) =>
+  column.heading === 'Collections'
+    ? {
+        heading: column.heading,
+        links: categories.map((c) => ({ label: c.label, href: `/categories/${c.slug}` })),
+      }
+    : column,
+);
+---
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer__upper">
+      <div class="footer__brand">
+        <p class="footer__brand-label">{SITE.brandLabel}</p>
+        <p class="footer__tagline">{SITE.tagline}</p>
+
+        <nav class="footer__social" aria-label="Social media">
+          {
+            SOCIAL_LINKS.map((social) => (
+              <a
+                href={social.href}
+                class="footer__social-link"
+                aria-label={social.label}
+                target="_blank"
+                rel="noopener"
+              >
+                <Icon name={social.icon} size={18} />
+              </a>
+            ))
+          }
+        </nav>
+      </div>
+
+      <nav class="footer__nav" aria-label="Footer navigation">
+        {
+          columns.map((col) => (
+            <div>
+              <p class="footer__col-heading">{col.heading}</p>
+              <ul class="footer__links">
+                {col.links.map((link) => (
+                  <li>
+                    <a href={link.href} class="footer__link">
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </nav>
+    </div>
+
+    <div class="footer__wordmark-row">
+      <a href="/contact" class="footer__badge" aria-label="Get in touch">
+        <svg class="footer__badge-ring" viewBox="0 0 96 96" width="96" height="96" aria-hidden="true">
+          <defs>
+            <path id="badge-circle" d="M 48,6 A 42,42 0 1,1 47.999,6 Z"></path>
+          </defs>
+          <text
+            font-family="var(--font-body)"
+            font-size="7.5"
+            font-weight="600"
+            letter-spacing="2.2"
+            fill="rgba(184,170,154,0.75)"
+            text-anchor="start"
+          >
+            <textPath href="#badge-circle">{SITE.badgeText}</textPath>
+          </text>
+        </svg>
+        <span class="footer__badge-arrow" aria-hidden="true">
+          <Icon name="arrow-right" />
+        </span>
+      </a>
+
+      <span class="footer__wordmark" aria-hidden="true">{SITE.wordmark}</span>
+    </div>
+
+    <div class="footer__bottom">
+      <p class="footer__copy">{SITE.copyright}</p>
+      <nav class="footer__legal" aria-label="Legal">
+        {LEGAL_LINKS.map((link) => <a href={link.href} class="footer__legal-link">{link.label}</a>)}
+      </nav>
+    </div>
+  </div>
+</footer>

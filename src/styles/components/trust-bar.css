@@ -1,0 +1,135 @@
+/* ============================================================
+   TRUST BAR
+   ============================================================
+   Used by /shop and by every product page.
+
+   It lived in product.css during the port, which meant the shop page could
+   not show it without pulling in the whole product-detail stylesheet. Both
+   pages import this file instead.
+   ============================================================ */
+
+.trust-bar {
+  background: #f6f6f6;
+  padding: 40px 0;
+}
+
+.trust-bar__inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--container-px);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gap);
+}
+
+.trust-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 0 24px;
+  border-right: 1px solid #d5d5d5;
+}
+
+.trust-item:last-child {
+  border-right: none;
+}
+
+.trust-item__icon {
+  color: var(--color-clay-brown);
+  flex-shrink: 0;
+  margin-top: 2px;
+  /* The icon set mixes 24- and 44-unit viewBoxes; a fixed box keeps them the
+     same size on the page whichever one is used. */
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+}
+
+/* The source used a bare <div> here, so this had no class to hang layout on.
+   Naming it means the row cannot be rebuilt wrongly by accident. */
+.trust-item__body {
+  min-width: 0;
+}
+
+.trust-item__title {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  color: var(--color-ink-black);
+  margin-bottom: 4px;
+}
+
+.trust-item__text {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--color-olive-gray);
+}
+
+@media (max-width: 768px) {
+  .trust-bar__inner {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .trust-item {
+    border-right: none;
+    border-bottom: 1px solid var(--color-warm-stone);
+    padding: 0 0 20px 0;
+  }
+
+  .trust-item:last-child {
+    border-bottom: none;
+  }
+
+  .room-study__side {
+    flex-direction: column;
+  }
+
+  .room-study__header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .also-like__header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .specs-tabs {
+    overflow-x: auto;
+  }
+
+  .specs-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .specs-row:nth-child(odd) {
+    padding-right: 0;
+  }
+
+  .specs-row:nth-child(even) {
+    padding-left: 0;
+    border-left: none;
+  }
+
+  .also-like__header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .also-like__heading {
+    font-size: 34px;
+  }
+
+  .pdp-info__name {
+    font-size: 42px;
+  }
+
+  .pdp-info__price {
+    font-size: 30px;
+  }
+}

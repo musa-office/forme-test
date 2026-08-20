@@ -1,0 +1,196 @@
+/* ============================================================
+   HEADER
+   ============================================================
+   Imported by src/components/layout/Header.astro.
+
+   The seven source copies fell into five groups, but the markup was
+   structurally the same everywhere: logo, six nav links, three icon buttons.
+   The groups differed only in values, and frome-checkout.html was the outlier
+   on every one of them — 68px bar vs 72px, 28px logo vs 32px, nav gap 32 vs
+   36, icon gap 8 vs 20, soft-sand border vs warm-stone. Because its markup is
+   identical to the rest (it is NOT a stripped checkout header), that reads as
+   an older copy left un-updated, so the six-file majority is canonical.
+
+   See docs/CSS-FOUNDATION.md for the same treatment applied to the foundation.
+   ============================================================ */
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--color-paper-white);
+  border-bottom: 1px solid var(--color-warm-stone);
+  /* Only frome-checkout.html declared this, but every page set the shadow from
+     JS on scroll — so all six others snapped it on. Kept, because the shadow
+     is now class-driven and a transition is what the checkout copy intended. */
+  transition: box-shadow var(--t-med);
+}
+
+/* Applied by src/lib/behaviors/sticky-header.ts past 8px of scroll. The source
+   wrote this as an inline style from the scroll handler on every page; keeping
+   the value here means it is themeable like everything else. */
+.header--scrolled {
+  box-shadow: 0 2px 16px rgba(31, 30, 27, 0.08);
+}
+
+.header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+  padding: 0 var(--container-px);
+  max-width: var(--container-max);
+  margin: 0 auto;
+}
+
+.header__logo {
+  font-family: var(--font-heading);
+  font-size: 32px;
+  font-weight: 500;
+  color: var(--color-ink-black);
+  letter-spacing: -0.5px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.header__nav {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+}
+
+.header__nav-link {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--color-ink-black);
+  letter-spacing: 0.2px;
+  position: relative;
+  padding-bottom: 3px;
+  transition: color var(--t-fast);
+}
+
+/* Underline that grows from the left on hover / for the current section. */
+.header__nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background: var(--color-clay-brown);
+  transition: width var(--t-med);
+}
+
+.header__nav-link:hover,
+.header__nav-link--active {
+  color: var(--color-clay-brown);
+}
+
+.header__nav-link:hover::after,
+.header__nav-link--active::after {
+  width: 100%;
+}
+
+.header__icons {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.header__icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  color: var(--color-ink-black);
+  transition: color var(--t-fast);
+  position: relative;
+}
+
+.header__icon-btn:hover {
+  color: var(--color-clay-brown);
+}
+
+.header__icon-btn:focus-visible {
+  outline: 2px solid var(--color-clay-brown);
+  outline-offset: 2px;
+}
+
+.header__cart-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 16px;
+  height: 16px;
+  background: var(--color-clay-brown);
+  color: var(--color-paper-white);
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Hidden when the cart is empty — the badge is written by the cart store
+   (M7), which toggles this rather than clearing the text, so the element
+   stays put for `aria-live` announcements. */
+.header__cart-badge[hidden] {
+  display: none;
+}
+
+.header__menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  color: var(--color-ink-black);
+}
+
+.header__menu-btn:focus-visible {
+  outline: 2px solid var(--color-clay-brown);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1024px) {
+  .header__nav {
+    display: none;
+  }
+
+  .header__menu-btn {
+    display: flex;
+  }
+}
+
+/* ── Header icon row on small screens ──────────────────────────────────
+   The row can hold five 40px targets — search, account, wishlist, cart and
+   the menu — and at a 20px gap that is 280px, which will not sit beside the
+   logo on a 360px phone. The menu button was pushed off the right edge and the
+   page scrolled sideways.
+
+   The wishlist button only appears once something is saved, so this is
+   invisible until a shopper actually uses the feature — and it was invisible
+   to the automated audit too, which loads every page with empty storage.
+   Sized for the worst case rather than the empty one. */
+@media (max-width: 640px) {
+  .header__icons {
+    gap: 6px;
+  }
+
+  .header__logo {
+    /* The wordmark is the one flexible thing here; the targets are not. */
+    font-size: 26px;
+  }
+}
+
+/* Below ~400px even that is tight, so the targets narrow while staying tall
+   enough to hit — height is what a thumb needs most. */
+@media (max-width: 400px) {
+  .header__icon-btn,
+  .header__menu-btn {
+    width: 34px;
+  }
+}

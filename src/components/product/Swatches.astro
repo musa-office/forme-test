@@ -1,0 +1,45 @@
+---
+/**
+ * Colour swatches on a product card.
+ *
+ * The source rendered these as `<button>`s that did nothing — clicking one
+ * neither changed the image nor selected anything, on any page. Since a card
+ * links to the PDP, they are links now: picking a finish from the grid takes
+ * you to that variant preselected (`?Upholstery=ebony`), which is what the
+ * control looked like it promised.
+ *
+ * Only the first option group is shown. A card has room for one row, and the
+ * source only ever rendered one.
+ */
+import type { ThemeProduct, SwatchOption } from '@/lib/catalog/types';
+
+interface Props {
+  product: ThemeProduct;
+  /** Cap the chips; the rest are summarised as "+2". */
+  max?: number;
+}
+
+const { product, max = 4 } = Astro.props;
+
+const group = product.options.find((g) => g.kind === 'swatch');
+const values = (group?.values ?? []) as SwatchOption[];
+const shown = values.slice(0, max);
+const overflow = values.length - shown.length;
+---
+
+{
+  group && shown.length > 0 && (
+    <div class="product-card__swatches" role="group" aria-label={`${group.name} options`}>
+      {shown.map((value, i) => (
+        <a
+          class:list={['product-card__swatch', i === 0 && 'product-card__swatch--selected']}
+          href={`/products/${product.slug}?${encodeURIComponent(group.name)}=${encodeURIComponent(value.value)}`}
+          style={`background:${value.hex}`}
+          title={value.label}
+          aria-label={`${product.name} in ${value.label}`}
+        />
+      ))}
+      {overflow > 0 && <span class="product-card__swatch-more">+{overflow}</span>}
+    </div>
+  )
+}

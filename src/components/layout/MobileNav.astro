@@ -1,0 +1,60 @@
+---
+/**
+ * Navigation drawer for viewports below 1024px, where `.header__nav` is
+ * hidden.
+ *
+ * NEW IN THE PORT — the source theme had none. Its hamburger toggled
+ * `aria-expanded` on itself and nothing else, leaving the site with no
+ * navigation at all on phones and small tablets.
+ *
+ * Rendered by <SiteOverlays>, opened by the header's `#ediMenuTrigger`.
+ */
+import { MAIN_NAV, SITE, type NavLink } from '@/config/site';
+import { isActiveNav } from '@/lib/nav';
+import Icon from '@/components/ui/Icon.astro';
+
+interface Props {
+  /** Threaded from <PageLayout> so the drawer and the header agree. */
+  activeNav?: string;
+}
+
+const { activeNav } = Astro.props;
+const path = Astro.url.pathname;
+const isActive = (link: NavLink) => isActiveNav(link, path, activeNav);
+---
+
+<aside
+  class="edi-mobile-nav"
+  id="ediMobileNav"
+  role="dialog"
+  aria-modal="true"
+  aria-label={`${SITE.name} navigation`}
+>
+  <div class="edi-mobile-nav__head">
+    <p class="edi-mobile-nav__title">Menu</p>
+    <button class="edi-mobile-nav__close" type="button" id="ediMobileNavClose" aria-label="Close menu">
+      <Icon name="close" size={18} />
+    </button>
+  </div>
+
+  <nav class="edi-mobile-nav__body" aria-label="Main navigation">
+    {
+      MAIN_NAV.map((link) => (
+        <a
+          href={link.href}
+          class:list={['edi-mobile-nav__link', isActive(link) && 'edi-mobile-nav__link--active']}
+          aria-current={isActive(link) ? 'page' : undefined}
+        >
+          {link.label}
+          <Icon name="chevron-right" size={18} />
+        </a>
+      ))
+    }
+  </nav>
+
+  <div class="edi-mobile-nav__foot">
+    <a href="/wishlist" class="edi-mobile-nav__util">Wishlist</a>
+    <a href="/cart" class="edi-mobile-nav__util">Cart</a>
+    <a href="/contact" class="edi-mobile-nav__util">Contact</a>
+  </div>
+</aside>

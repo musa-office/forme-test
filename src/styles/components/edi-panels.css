@@ -1,0 +1,1770 @@
+/* ============================================================
+   HEADER PANELS  (edi-*)
+   ============================================================
+   Imported by src/components/layout/SiteOverlays.astro.
+
+   The search band, account dropdown, cart drawer, quick view and compare bar.
+   In the source these existed only on frome-homepage.html and
+   frome-about.html — the other five pages shipped identical-looking header
+   buttons that did nothing. They are global now, so every page has a working
+   cart and search.
+
+   Ported from the homepage's copy, which is the superset (about lacked quick
+   view, the compare bar, the cart promo field and the item remove control).
+   One fix merged in from about: a `@media (max-width: 768px)` block that
+   collapses the search band's two-column grid. The homepage version had NO
+   responsive rules at all, so its search panel kept a rigid two-column layout
+   down to the narrowest phone.
+
+   Behaviour is staged across milestones — the markup and styling are here, but
+   the cart drawer is populated in M7 (with quick view and compare) and the
+   account dropdown is rewired to magic-link sign-in in M12.
+   ============================================================ */
+
+/* ── Search: full-width editorial split band ──────────────── */
+.edi-search {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 200;
+  background: var(--color-paper-white);
+  border-bottom: 1px solid var(--color-warm-stone);
+  transform: translateY(-100%);
+  transition: transform 380ms cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 20px 56px rgba(31, 30, 27, 0.11);
+}
+
+.edi-search--open {
+  transform: translateY(0);
+}
+
+.edi-search__inner {
+  display: grid;
+  grid-template-columns: 1fr 288px;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 40px var(--container-px) 36px;
+  position: relative;
+}
+
+.edi-search__left {
+  border-right: 1px solid var(--color-soft-sand);
+  padding-right: 52px;
+}
+
+.edi-search__label {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-warm-stone);
+  margin-bottom: 18px;
+}
+
+.edi-search__field {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border-bottom: 1.5px solid var(--color-ink-black);
+  padding-bottom: 14px;
+}
+
+.edi-search__input {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  font-family: var(--font-heading);
+  font-size: clamp(32px, 3.5vw, 54px);
+  font-weight: 400;
+  font-style: italic;
+  color: var(--color-ink-black);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.edi-search__input::placeholder {
+  color: var(--color-soft-sand);
+}
+
+.edi-search__input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.edi-search__submit {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-ink-black);
+  color: var(--color-paper-white);
+  border: none;
+  cursor: pointer;
+  transition: background var(--t-fast);
+}
+
+.edi-search__submit:hover {
+  background: var(--color-clay-brown);
+}
+
+.edi-search__submit svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.edi-search__right {
+  padding-left: 48px;
+}
+
+.edi-search__col-label {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-warm-stone);
+  margin-bottom: 14px;
+}
+
+.edi-search__list {
+  list-style: none;
+}
+
+.edi-search__item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px 0;
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--color-ink-black);
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--color-soft-sand);
+  cursor: pointer;
+  letter-spacing: -0.01em;
+  transition: color var(--t-fast), padding-left var(--t-fast);
+}
+
+.edi-search__item:last-child {
+  border-bottom: none;
+}
+
+.edi-search__item:hover {
+  color: var(--color-clay-brown);
+  padding-left: 8px;
+}
+
+.edi-search__close {
+  position: absolute;
+  top: 14px;
+  right: var(--container-px);
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: var(--color-warm-stone);
+  cursor: pointer;
+  transition: color var(--t-fast), transform 220ms ease;
+}
+
+.edi-search__close:hover {
+  color: var(--color-ink-black);
+  transform: rotate(90deg);
+}
+
+.edi-search__close svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+@media (max-width: 768px) {
+  .edi-search__inner {
+    grid-template-columns: 1fr;
+  }
+
+  .edi-search__left {
+    border-right: none;
+    padding-right: 0;
+  }
+
+  .edi-search__right {
+    display: none;
+  }
+}
+
+/* ── Account dropdown ─────────────────────────────────────── */
+.edi-account-wrap {
+  position: relative;
+}
+
+.edi-account-drop {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 200;
+  width: 290px;
+  background: var(--color-paper-white);
+  border: 1px solid var(--color-warm-stone);
+  box-shadow: 0 16px 48px rgba(31, 30, 27, 0.14);
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+.edi-account-drop--open {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* Ink-black header band */
+.edi-account-drop__head {
+  background: var(--color-ink-black);
+  padding: 18px 22px 16px;
+}
+
+.edi-account-drop__title {
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--color-paper-white);
+  line-height: 1.15;
+  margin-bottom: 2px;
+}
+
+.edi-account-drop__sub {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--color-warm-stone);
+  letter-spacing: 0.01em;
+}
+
+.edi-account-drop__body {
+  padding: 22px 22px 16px;
+}
+
+/* Bottom-border-only fields */
+.edi-field {
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--color-soft-sand);
+  transition: border-color var(--t-fast);
+}
+
+.edi-field:focus-within {
+  border-bottom-color: var(--color-clay-brown);
+}
+
+.edi-field label {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--color-warm-stone);
+  margin-bottom: 5px;
+  transition: color var(--t-fast);
+}
+
+.edi-field:focus-within label {
+  color: var(--color-clay-brown);
+}
+
+.edi-field input {
+  width: 100%;
+  padding: 0 0 9px;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-ink-black);
+  box-sizing: border-box;
+}
+
+.edi-field input::placeholder {
+  color: var(--color-soft-sand);
+}
+
+.edi-account-drop__forgot {
+  display: block;
+  text-align: right;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-warm-stone);
+  margin-bottom: 16px;
+  margin-top: -8px;
+  text-decoration: none;
+  letter-spacing: 0.01em;
+  transition: color var(--t-fast);
+}
+
+.edi-account-drop__forgot:hover {
+  color: var(--color-clay-brown);
+}
+
+/* Clay-brown Sign In */
+.edi-account-drop__signin {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  background: var(--color-clay-brown);
+  color: var(--color-paper-white);
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: none;
+  cursor: pointer;
+  box-sizing: border-box;
+  margin-bottom: 10px;
+  transition: background var(--t-fast);
+}
+
+.edi-account-drop__signin:hover {
+  background: var(--color-ink-black);
+}
+
+.edi-account-drop__divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--color-soft-sand);
+  margin-bottom: 10px;
+}
+
+.edi-account-drop__divider::before,
+.edi-account-drop__divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-soft-sand);
+}
+
+.edi-account-drop__register {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  background: none;
+  border: 1px solid var(--color-soft-sand);
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-ink-black);
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: border-color var(--t-fast), background var(--t-fast);
+}
+
+.edi-account-drop__register:hover {
+  border-color: var(--color-ink-black);
+  background: var(--color-soft-sand);
+}
+
+.edi-account-drop__links {
+  display: flex;
+  border-top: 1px solid var(--color-soft-sand);
+}
+
+.edi-account-drop__link {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 12px 8px;
+  background: none;
+  border: none;
+  border-right: 1px solid var(--color-soft-sand);
+  font-family: var(--font-body);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-warm-stone);
+  cursor: pointer;
+  transition: color var(--t-fast), background var(--t-fast);
+}
+
+.edi-account-drop__link:last-child {
+  border-right: none;
+}
+
+.edi-account-drop__link:hover {
+  color: var(--color-clay-brown);
+  background: rgba(221, 209, 193, 0.35);
+}
+
+.edi-account-drop__link svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+/* ── Backdrop (cart) ──────────────────────────────────────── */
+.edi-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 149;
+  background: rgba(31, 30, 27, 0.52);
+}
+
+.edi-backdrop--on {
+  display: block;
+}
+
+/* ── Cart drawer ──────────────────────────────────────────── */
+.edi-cart {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 150;
+  width: 440px;
+  max-width: 100vw;
+  background: var(--color-paper-white);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(110%);
+  transition: transform 380ms cubic-bezier(0.4, 0, 0.2, 1);
+  border-left: 1px solid var(--color-warm-stone);
+}
+
+.edi-cart--open {
+  transform: translateX(0);
+}
+
+/* Ink-black head — key differentiator */
+.edi-cart__head {
+  background: var(--color-ink-black);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 28px;
+  flex-shrink: 0;
+}
+
+.edi-cart__title {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--color-paper-white);
+  line-height: 1.1;
+}
+
+.edi-cart__title span {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-warm-stone);
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+.edi-cart__close {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(184, 170, 154, 0.3);
+  background: none;
+  color: var(--color-warm-stone);
+  cursor: pointer;
+  transition: color var(--t-fast), border-color var(--t-fast), transform 220ms ease;
+}
+
+.edi-cart__close:hover {
+  color: var(--color-paper-white);
+  border-color: var(--color-paper-white);
+  transform: rotate(90deg);
+}
+
+.edi-cart__close svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+/* Charcoal-green shipping band */
+.edi-cart__ship {
+  background: var(--color-charcoal-green);
+  padding: 11px 28px 13px;
+  flex-shrink: 0;
+}
+
+.edi-ship__msg {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--color-soft-sand);
+  margin-bottom: 8px;
+  letter-spacing: 0.01em;
+}
+
+.edi-ship__msg svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  flex-shrink: 0;
+}
+
+.edi-ship__msg strong {
+  color: var(--color-paper-white);
+}
+
+.edi-ship__track {
+  height: 2px;
+  background: rgba(184, 170, 154, 0.2);
+}
+
+.edi-ship__fill {
+  height: 100%;
+  background: var(--color-clay-brown);
+  transition: width 400ms ease;
+}
+
+.edi-cart__ship--free .edi-ship__msg {
+  color: var(--color-soft-sand);
+}
+
+.edi-cart__ship--free .edi-ship__track {
+  display: none;
+}
+
+.edi-cart__content {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.edi-cart__items {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* Cart item — editorial, index number, clay left-border accent */
+.edi-cart-item {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 16px;
+  padding: 18px 0 18px 14px;
+  border-bottom: 1px solid var(--color-soft-sand);
+  border-left: 2px solid transparent;
+  transition: border-left-color var(--t-med);
+}
+
+.edi-cart-item:first-child {
+  padding-top: 0;
+}
+
+.edi-cart-item:last-child {
+  border-bottom: none;
+}
+
+.edi-cart-item:hover {
+  border-left-color: var(--color-clay-brown);
+}
+
+.edi-cart-item__img {
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--color-soft-sand);
+  flex-shrink: 0;
+}
+
+.edi-cart-item__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.edi-cart-item__idx {
+  font-family: var(--font-body);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-warm-stone);
+  margin-bottom: 4px;
+}
+
+.edi-cart-item__name {
+  font-family: var(--font-heading);
+  font-size: 17px;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--color-ink-black);
+  line-height: 1.25;
+  margin-bottom: 3px;
+}
+
+.edi-cart-item__meta {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-warm-stone);
+  margin-bottom: 11px;
+  letter-spacing: 0.01em;
+}
+
+.edi-cart-item__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.edi-cart-item__price {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--color-ink-black);
+}
+
+.edi-cart-item__qty {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--color-soft-sand);
+}
+
+.edi-cart-item__qty-btn {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 300;
+  color: var(--color-ink-black);
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: background var(--t-fast);
+}
+
+.edi-cart-item__qty-btn:hover {
+  background: var(--color-soft-sand);
+}
+
+.edi-cart-item__qty-num {
+  width: 28px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-ink-black);
+  line-height: 28px;
+  border-left: 1px solid var(--color-soft-sand);
+  border-right: 1px solid var(--color-soft-sand);
+}
+
+.edi-cart-item__remove {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-warm-stone);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  margin-top: 7px;
+  transition: color var(--t-fast);
+}
+
+.edi-cart-item__remove:hover {
+  color: var(--color-clay-brown);
+}
+
+/* Promo code */
+.edi-cart__promo {
+  padding: 0 28px 14px;
+  flex-shrink: 0;
+}
+
+.edi-promo-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--color-warm-stone);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: color var(--t-fast);
+}
+
+.edi-promo-toggle:hover {
+  color: var(--color-ink-black);
+}
+
+.edi-promo-toggle svg {
+  width: 11px;
+  height: 11px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  transition: transform 200ms ease;
+}
+
+/* The icon is `chevron-right`, so open points it down — the source used a
+   chevron-down and rotated 180°, which would point this one up. */
+.edi-promo-toggle.is-open svg {
+  transform: rotate(90deg);
+}
+
+.edi-promo-field {
+  display: none;
+  margin-top: 10px;
+  border: 1px solid var(--color-soft-sand);
+}
+
+.edi-promo-field.is-open {
+  display: flex;
+}
+
+.edi-promo-field input {
+  flex: 1;
+  padding: 10px 14px;
+  border: none;
+  outline: none;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-ink-black);
+  background: none;
+}
+
+.edi-promo-field input::placeholder {
+  color: var(--color-soft-sand);
+}
+
+.edi-promo-apply {
+  padding: 10px 16px;
+  background: var(--color-ink-black);
+  color: var(--color-paper-white);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  border: none;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background var(--t-fast);
+}
+
+.edi-promo-apply:hover {
+  background: var(--color-clay-brown);
+}
+
+.edi-promo-success {
+  display: none;
+  align-items: center;
+  gap: 7px;
+  margin-top: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--color-olive-gray);
+  letter-spacing: 0.01em;
+}
+
+.edi-promo-success.is-shown {
+  display: flex;
+}
+
+/* A rejected code rendered in the success colour — the message said "not
+   recognised" while looking like a confirmation. */
+.edi-promo-success.is-error {
+  color: var(--color-clay-brown);
+}
+
+.edi-promo-success svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  flex-shrink: 0;
+}
+
+/* Summary */
+.edi-cart__summary {
+  padding: 14px 28px;
+  border-top: 1px solid var(--color-soft-sand);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.edi-cart__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-warm-stone);
+}
+
+.edi-cart__row--total {
+  font-family: var(--font-heading);
+  font-size: 24px;
+  font-weight: 500;
+  color: var(--color-ink-black);
+  padding-top: 10px;
+  border-top: 1px solid var(--color-soft-sand);
+  margin-top: 4px;
+}
+
+.edi-cart__row .free-mark {
+  color: var(--color-olive-gray);
+  font-weight: 700;
+}
+
+.edi-cart__row .disc-val {
+  color: var(--color-clay-brown);
+  font-weight: 700;
+}
+
+/* Trust badges */
+.edi-cart__trust {
+  display: flex;
+  border-top: 1px solid var(--color-soft-sand);
+  flex-shrink: 0;
+}
+
+.edi-cart__trust-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 12px 6px;
+  font-family: var(--font-body);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-warm-stone);
+  border-right: 1px solid var(--color-soft-sand);
+}
+
+.edi-cart__trust-item:last-child {
+  border-right: none;
+}
+
+.edi-cart__trust-item svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--color-clay-brown);
+  stroke-width: 1.6;
+}
+
+/* Footer */
+.edi-cart__footer {
+  padding: 14px 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.edi-cart__checkout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 16px;
+  background: var(--color-clay-brown);
+  color: var(--color-paper-white);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: none;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background var(--t-fast);
+}
+
+.edi-cart__checkout:hover {
+  background: var(--color-ink-black);
+}
+
+.edi-cart__checkout svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  flex-shrink: 0;
+}
+
+.edi-cart__view-full {
+  width: 100%;
+  padding: 13px;
+  background: none;
+  border: 1px solid var(--color-soft-sand);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-ink-black);
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: border-color var(--t-fast), background var(--t-fast);
+}
+
+.edi-cart__view-full:hover {
+  border-color: var(--color-ink-black);
+  background: var(--color-soft-sand);
+}
+
+/* Empty state */
+.edi-cart__empty {
+  flex: 1;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 48px 28px;
+  text-align: center;
+}
+
+.edi-cart__empty svg {
+  width: 44px;
+  height: 44px;
+  fill: none;
+  stroke: var(--color-soft-sand);
+  stroke-width: 1.2;
+  margin-bottom: 4px;
+}
+
+.edi-cart__empty-title {
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--color-ink-black);
+}
+
+.edi-cart__empty-sub {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-warm-stone);
+  max-width: 200px;
+  line-height: 1.6;
+}
+
+.edi-cart__empty-cta {
+  margin-top: 12px;
+  padding: 12px 28px;
+  background: var(--color-clay-brown);
+  color: var(--color-paper-white);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: none;
+  cursor: pointer;
+  transition: background var(--t-fast);
+}
+
+.edi-cart__empty-cta:hover {
+  background: var(--color-ink-black);
+}
+
+/* Trigger IDs — icon button active state */
+.header__icon-btn[aria-expanded="true"] {
+  color: var(--color-clay-brown);
+}
+
+/* ---- Product card pill active states ---- */
+.product-card__icon-pill--wished {
+  background: var(--color-clay-brown) !important;
+  color: var(--color-paper-white) !important;
+}
+
+.product-card__icon-pill--wished svg {
+  fill: currentColor;
+}
+
+.product-card__icon-pill--comparing {
+  background: var(--color-charcoal-green) !important;
+  color: var(--color-paper-white) !important;
+}
+
+@keyframes edi-wish-pop {
+  0% {
+    transform: translateX(0) scale(1);
+  }
+
+  35% {
+    transform: translateX(0) scale(1.45);
+  }
+
+  65% {
+    transform: translateX(0) scale(0.88);
+  }
+
+  100% {
+    transform: translateX(0) scale(1);
+  }
+}
+
+.product-card__icon-pill--pop {
+  animation: edi-wish-pop 400ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+/* ---- Quick View modal ---- */
+.edi-qv {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease;
+}
+
+.edi-qv--open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.edi-qv__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(31, 30, 27, 0.62);
+}
+
+.edi-qv__panel {
+  position: relative;
+  z-index: 1;
+  background: var(--color-paper-white);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 860px;
+  width: 90vw;
+  max-height: 90vh;
+  overflow: hidden;
+  transform: translateY(20px) scale(0.97);
+  transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.edi-qv--open .edi-qv__panel {
+  transform: translateY(0) scale(1);
+}
+
+.edi-qv__img-side {
+  overflow: hidden;
+}
+
+.edi-qv__img-side img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.edi-qv__info-side {
+  padding: 48px 40px 40px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.edi-qv__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-ink-black);
+  z-index: 2;
+  transition: color var(--t-fast);
+}
+
+.edi-qv__close:hover {
+  color: var(--color-clay-brown);
+}
+
+.edi-qv__close:focus-visible {
+  outline: 2px solid var(--color-clay-brown);
+  outline-offset: 2px;
+}
+
+.edi-qv__cat {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--color-olive-gray);
+  margin-bottom: 12px;
+}
+
+.edi-qv__name {
+  font-family: var(--font-heading);
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.3px;
+  color: var(--color-ink-black);
+  margin-bottom: 20px;
+}
+
+.edi-qv__prices {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.edi-qv__price {
+  font-family: var(--font-body);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--color-clay-brown);
+}
+
+.edi-qv__price-was {
+  font-family: var(--font-body);
+  font-size: 16px;
+  color: var(--color-warm-stone);
+  text-decoration: line-through;
+}
+
+.edi-qv__sep {
+  border: none;
+  border-top: 1px solid var(--color-soft-sand);
+  margin-bottom: 22px;
+}
+
+.edi-qv__desc {
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--color-olive-gray);
+  flex: 1;
+  margin-bottom: 28px;
+}
+
+.edi-qv__atc {
+  background: var(--color-clay-brown);
+  color: var(--color-paper-white);
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  padding: 16px 24px;
+  text-align: center;
+  transition: background 140ms ease;
+}
+
+.edi-qv__atc:hover {
+  background: var(--color-ink-black);
+}
+
+.edi-qv__atc:focus-visible {
+  outline: 2px solid var(--color-clay-brown);
+  outline-offset: 2px;
+}
+
+.edi-qv__view-link {
+  display: block;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--color-olive-gray);
+  text-decoration: none;
+  margin-top: 12px;
+  transition: color 130ms ease;
+}
+
+.edi-qv__view-link:hover {
+  color: var(--color-clay-brown);
+}
+
+/* ---- Compare bar ---- */
+.edi-compare-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 300;
+  background: var(--color-ink-black);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 40px;
+  transform: translateY(100%);
+  transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.edi-compare-bar--open {
+  transform: translateY(0);
+}
+
+.edi-compare-bar__label {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--color-warm-stone);
+  flex-shrink: 0;
+}
+
+.edi-compare-bar__slots {
+  display: flex;
+  gap: 10px;
+  flex: 1;
+}
+
+.edi-compare-bar__slot {
+  width: 46px;
+  height: 54px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.edi-compare-bar__slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.edi-compare-bar__slot-empty {
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.edi-compare-bar__cmp-btn {
+  background: var(--color-clay-brown);
+  color: var(--color-paper-white);
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 11px 24px;
+  flex-shrink: 0;
+  transition: background 140ms ease;
+}
+
+.edi-compare-bar__cmp-btn:hover {
+  background: var(--color-clay-brown);
+  filter: brightness(1.1);
+}
+
+.edi-compare-bar__clear-btn {
+  background: none;
+  border: none;
+  color: var(--color-warm-stone);
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 10px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  padding: 8px;
+  flex-shrink: 0;
+  transition: color 130ms ease;
+}
+
+.edi-compare-bar__clear-btn:hover {
+  color: var(--color-paper-white);
+}
+
+/* (The stray `.product-card__icon-pill--pop` reduced-motion rule that the
+   source declared here now lives in product-card.css, with the animation it
+   disables.) */
+
+/* ── Mobile navigation ─────────────────────────────────────────────────
+   NEW IN THE PORT. The source theme had no mobile navigation at all: the
+   hamburger button only flipped its own `aria-expanded`, above the comment
+   "In a full implementation, show/hide a mobile drawer here" — and five of
+   the seven pages did not even wire that much. Below 1024px, where
+   `.header__nav` is hidden, the site had no navigation whatsoever.
+
+   Built in the same idiom as the cart drawer: fixed panel off the right edge,
+   same easing, same border and backdrop, so it reads as part of the set
+   rather than a bolt-on. */
+.edi-mobile-nav {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 150;
+  width: 360px;
+  max-width: 86vw;
+  background: var(--color-paper-white);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(110%);
+  transition: transform 380ms cubic-bezier(0.4, 0, 0.2, 1);
+  border-left: 1px solid var(--color-warm-stone);
+}
+
+.edi-mobile-nav--open {
+  transform: translateX(0);
+}
+
+.edi-mobile-nav__head {
+  background: var(--color-ink-black);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 28px;
+  flex-shrink: 0;
+}
+
+.edi-mobile-nav__title {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-soft-sand);
+}
+
+.edi-mobile-nav__close {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(184, 170, 154, 0.3);
+  color: var(--color-warm-stone);
+  transition:
+    color var(--t-fast),
+    border-color var(--t-fast);
+}
+
+.edi-mobile-nav__close:hover {
+  color: var(--color-paper-white);
+  border-color: var(--color-paper-white);
+}
+
+.edi-mobile-nav__close:focus-visible {
+  outline: 2px solid var(--color-clay-brown);
+  outline-offset: 2px;
+}
+
+.edi-mobile-nav__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 28px 28px;
+}
+
+.edi-mobile-nav__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 0;
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -0.2px;
+  color: var(--color-ink-black);
+  border-bottom: 1px solid var(--color-warm-stone);
+  transition: color var(--t-fast);
+}
+
+.edi-mobile-nav__link:hover,
+.edi-mobile-nav__link--active {
+  color: var(--color-clay-brown);
+}
+
+.edi-mobile-nav__link:focus-visible {
+  outline: 2px solid var(--color-clay-brown);
+  outline-offset: 2px;
+}
+
+.edi-mobile-nav__link svg {
+  color: var(--color-warm-stone);
+  flex-shrink: 0;
+}
+
+.edi-mobile-nav__foot {
+  padding: 24px 28px 28px;
+  border-top: 1px solid var(--color-warm-stone);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.edi-mobile-nav__util {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-olive-gray);
+  transition: color var(--t-fast);
+}
+
+.edi-mobile-nav__util:hover {
+  color: var(--color-clay-brown);
+}
+
+/* The drawer is a mobile affordance; above the breakpoint the full nav is
+   back in the header, so make sure a resize while open cannot strand it. */
+@media (min-width: 1025px) {
+  .edi-mobile-nav,
+  .edi-mobile-nav--open {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edi-mobile-nav {
+    transition: none;
+  }
+}
+
+/* Placeholder for account links whose routes arrive in M12. Rendered as text
+   rather than a dead link — see the note in AccountDrop.astro. */
+.edi-account-drop__link--soon {
+  cursor: default;
+  color: var(--color-warm-stone);
+}
+
+.edi-account-drop__link--soon:hover {
+  color: var(--color-warm-stone);
+  background: none;
+}
+
+/* Status line under the header sign-in form. The source had no such state:
+   its form submitted nowhere, so there was nothing to report. */
+.edi-account-drop__msg {
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--color-olive-gray);
+}
+
+.edi-account-drop__msg:empty {
+  display: none;
+}
+
+.edi-account-drop__msg a {
+  color: var(--color-clay-brown);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* `.edi-account-drop__register` was a <button> in the source and is a link
+   now — it goes to /account rather than opening a registration form that
+   never existed. */
+a.edi-account-drop__register {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* Wrappers introduced by the port. The source's quick view and compare bar
+   were built as flat markup with positioning on each child; these group them
+   instead, which is what makes the panels work at narrow widths. */
+.edi-qv__media {
+  min-width: 0;
+}
+
+.edi-qv__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.edi-qv__actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 20px;
+}
+
+.edi-compare-bar__items {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.edi-compare-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+/* The wishlist link in the header, revealed once the list has something in it.
+   Shares the cart badge's styling — see Header.astro for why it starts
+   hidden. */
+.header__icon-btn--wishlist {
+  position: relative;
+}
+
+/* The compare button is a link now, not the source's inert <button>. */
+a.edi-compare-bar__cmp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+a.edi-compare-bar__cmp-btn:focus-visible {
+  outline: 2px solid var(--color-paper-white);
+  outline-offset: 3px;
+}
+
+/* The slot is 46×54 and holds a thumbnail. The remove control sits on top of
+   it rather than beside it — there is no room beside it, and the first version
+   put the product name in there too, which squashed the image and clipped the
+   text to a few letters. */
+.edi-compare-bar__slot {
+  position: relative;
+}
+
+.edi-compare-bar__slot-remove {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(31, 30, 27, 0.72);
+  color: var(--color-paper-white);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background var(--t-fast);
+}
+
+.edi-compare-bar__slot-remove:hover {
+  background: var(--color-clay-brown);
+}
+
+.edi-compare-bar__slot-remove:focus-visible {
+  outline: 2px solid var(--color-paper-white);
+  outline-offset: -2px;
+}
+
+/* The compare bar is fixed to the bottom of the viewport, so it would sit on
+   top of whatever the page ends with. The bar sets `--compare-bar-height` on
+   <html> while it is open (see quick-view.ts) and clears it when it closes.
+
+   This lives in the shared panel stylesheet, not in a page's own, because the
+   bar follows the shopper across every page — a rule scoped to /compare would
+   leave the shop and product pages covered. */
+body {
+  padding-bottom: var(--compare-bar-height, 0);
+}
+
+/* ── Quick view: option groups ─────────────────────────────────────────
+   New in the port. The source's quick view showed a name, a price and a
+   button; picking a finish meant leaving for the product page.
+
+   Deliberately tighter than the product page's own swatches — this is a
+   secondary surface and the panel is 430px wide. */
+.edi-qv__options {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+/* One group: label plus its row of chips. */
+.edi-qv__option {
+  min-width: 0;
+}
+
+.edi-qv__option-label {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--color-warm-stone);
+  margin-bottom: 9px;
+}
+
+.edi-qv__option-label span {
+  color: var(--color-ink-black);
+  text-transform: none;
+  letter-spacing: 0.2px;
+  font-weight: 500;
+}
+
+.edi-qv__swatches,
+.edi-qv__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.edi-qv__swatch {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 1px solid rgba(31, 30, 27, 0.14);
+  box-shadow: inset 0 0 0 2px var(--color-paper-white);
+  transition:
+    box-shadow var(--t-fast),
+    border-color var(--t-fast);
+}
+
+.edi-qv__swatch.is-active {
+  border-color: var(--color-ink-black);
+  box-shadow: inset 0 0 0 2px var(--color-paper-white);
+}
+
+.edi-qv__pill {
+  padding: 8px 14px;
+  border: 1px solid var(--color-warm-stone);
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--color-ink-black);
+  transition:
+    border-color var(--t-fast),
+    background var(--t-fast);
+}
+
+.edi-qv__pill.is-active {
+  border-color: var(--color-ink-black);
+  background: var(--color-ink-black);
+  color: var(--color-paper-white);
+}
+
+/* Unreachable with the rest of the current selection — computed, not
+   hard-coded as the source's single "unavailable" pill was. */
+.edi-qv__swatch.is-unavailable,
+.edi-qv__pill.is-unavailable {
+  opacity: 0.32;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+.edi-qv__swatch.is-unavailable {
+  text-decoration: none;
+}
+
+.edi-qv__swatch:focus-visible,
+.edi-qv__pill:focus-visible {
+  outline: 2px solid var(--color-clay-brown);
+  outline-offset: 2px;
+}
+
+.edi-qv__atc[disabled] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ── Account dropdown on small screens ─────────────────────────────────
+   The panel is a 290px box anchored `right: 0` to the account button. On a
+   390px viewport that button sits near the right edge, so the box hung 40px
+   off the LEFT of the screen — and because the closed state is `opacity: 0`
+   rather than `display: none`, it did that even while shut. Every page on the
+   site scrolled sideways as a result, which is the kind of bug that is
+   invisible on a desktop browser at any width.
+
+   Fixed positioning with both edges pinned solves both halves: a fixed element
+   cannot expand the document's scroll width, and the panel becomes a
+   full-width sheet instead of a box hanging off the edge — which is what you
+   want on a phone anyway.
+
+   The source had no mobile rule for this panel at all. */
+@media (max-width: 640px) {
+  .edi-account-drop {
+    position: fixed;
+    top: auto;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-height: calc(100vh - 140px);
+    overflow-y: auto;
+  }
+}

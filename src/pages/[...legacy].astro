@@ -1,0 +1,32 @@
+---
+/**
+ * The catch-all: everything that matches no other route.
+ *
+ * Two jobs.
+ *
+ * **1. The source theme's `.html` URLs.** `cart.html`, `seating.html`,
+ * `frome-shop_page.html` and about twenty more get a 301 to their new route —
+ * see src/config/legacy-redirects.ts for why the map lives in one place.
+ *
+ * This is a route rather than middleware because **Astro middleware only runs
+ * for paths that match a route.** A `.html` path matches nothing, so it 404'd
+ * before middleware was ever consulted; the redirects were verified against a
+ * real Node server, not assumed. `src/middleware.ts` still applies the same map
+ * so a path that *does* match a route (`/index.html`, served statically) is
+ * covered too.
+ *
+ * **2. Everything else gets the real 404 page**, with a real 404 status, on
+ * every adapter — a static host would otherwise be the only one showing it.
+ */
+import NotFound from '@/components/layout/NotFound.astro';
+import { legacyTarget } from '@/config/legacy-redirects';
+
+export const prerender = false;
+
+const target = legacyTarget(Astro.url.pathname);
+if (target) return Astro.redirect(target, 301);
+
+Astro.response.status = 404;
+---
+
+<NotFound />

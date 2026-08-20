@@ -1,0 +1,92 @@
+/* ============================================================
+   RESET & BASE
+   ============================================================
+
+   Identical in all seven source files apart from the `body` background, noted
+   below. Tailwind's Preflight is deliberately NOT loaded — this reset is the
+   theme's own and the two would fight (see src/styles/global.css).
+   ============================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-body);
+  /* Five of the seven pages sit on white; frome-cart.html used #f6f6f6 and
+     frome-about/contact declared no background at all (so: white). White is
+     therefore the base, and the cart page re-declares its own tint in its page
+     stylesheet where that intent is visible. */
+  background: #ffffff;
+  color: var(--color-ink-black);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* This is the rule Preflight would break. The theme leans on it hard: nearly
+   every <img> sits inside a fixed-ratio wrapper and is expected to fill it. */
+img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul {
+  list-style: none;
+}
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+  border: none;
+  background: none;
+}
+
+/* The `hidden` attribute must actually hide things.
+   ─────────────────────────────────────────────────
+   Browsers implement `hidden` as `display: none` in the USER-AGENT
+   stylesheet, and any author rule beats that. So a component styled
+   `.thing { display: flex }` stays visible with `hidden` set, and the bug is
+   invisible in review: the markup says hidden, the attribute is present, the
+   element is on screen.
+
+   That is exactly how the compare bar came to render "Comparing 0 of 4" over
+   the order page. Twenty elements in this theme are toggled with `hidden`
+   (cart drawer, search panel, quick view, lightbox, checkout panels, empty
+   states); this one rule covers all of them and any added later.
+
+   `!important` is deliberate and is the reason it works — it is the only way
+   to outrank an author `display`. Do not remove it, and do not toggle
+   visibility with `hidden` AND a class that sets `display` on the same
+   element. */
+[hidden] {
+  display: none !important;
+}
+
+/* Visually hidden but readable by screen readers. Defined in four of the seven
+   source files; used three times in the markup. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

@@ -1,0 +1,69 @@
+---
+/**
+ * Full-width search band that slides down from the top of the page.
+ *
+ * Ported from the homepage/about markup, with the collection shortcuts turned
+ * into real links — the source rendered them as bare `<button>`s with no
+ * handler, so they looked interactive and did nothing.
+ *
+ * The input itself is inert until M6, when `/catalog.json` exists to search
+ * against. Submitting navigates to `/search?q=` so the control is never a
+ * dead end in the meantime.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import { categoriesWithCounts } from '@/data/products';
+
+/**
+ * Built from the catalog rather than hard-coded. The first version listed
+ * "Rugs & Textiles → /categories/textiles", a category this shop does not
+ * have — a dead link introduced by the port itself, caught by
+ * scripts/check-links.mjs.
+ */
+const categories = await categoriesWithCounts();
+const SHORTCUTS = categories.map((category) => ({
+  label: category.label,
+  href: `/categories/${category.slug}`,
+}));
+---
+
+<div class="edi-search" id="ediSearch" role="dialog" aria-label="Search" aria-modal="true" aria-hidden="true">
+  <div class="edi-search__inner">
+    <div class="edi-search__left">
+      {/* A <label>, not the source's <p>. The input had no accessible name at
+          all — a search field a screen reader announced as "edit text". */}
+      <label class="edi-search__label" for="ediSearchInput">Search the edit</label>
+      <form class="edi-search__field" action="/search" method="get" role="search">
+        <input
+          class="edi-search__input"
+          id="ediSearchInput"
+          name="q"
+          type="search"
+          placeholder="What are you looking for?"
+          autocomplete="off"
+        />
+        <button class="edi-search__submit" type="submit" aria-label="Submit search">
+          <Icon name="search" size={18} />
+        </button>
+      </form>
+    </div>
+
+    <div class="edi-search__right">
+      <p class="edi-search__col-label">Collections</p>
+      <ul class="edi-search__list">
+        {
+          SHORTCUTS.map((item) => (
+            <li>
+              <a class="edi-search__item" href={item.href}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <button class="edi-search__close" type="button" id="ediSearchClose" aria-label="Close search">
+      <Icon name="close" size={18} />
+    </button>
+  </div>
+</div>

@@ -1,0 +1,1133 @@
+/* ============================================================
+   SHOP PAGE
+   ============================================================
+   Imported by src/pages/shop.astro, and reused by the category and collection
+   routes, which are the same grid with a different heading.
+
+   Ported from frome-shop_page.html. The styling is kept as-is; what changed is
+   underneath it — in the source, most of this sidebar was decoration:
+
+     - `.shop-check-item` handlers toggled a tick and bumped a counter, and
+       never filtered anything;
+     - `.shop-range-input` had ZERO JavaScript references — the price slider
+       moved and did nothing;
+     - the `.shop-toggle` "In Stock Only" switch was the same;
+     - the category counts were hard-coded (42 / 31 / 24 / 36) on a grid of
+       twelve products;
+     - only the chips above the grid actually filtered, by lowercasing the
+       visible category label and string-matching it, so renaming a category
+       would silently empty its filter.
+
+   All of it is real now and driven by URL state — see
+   src/lib/behaviors/shop-filter.ts.
+   ============================================================ */
+
+.shop-hero {
+  position: relative;
+  height: 480px;
+  overflow: hidden;
+  background: var(--color-charcoal-green);
+}
+
+.shop-hero__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.45;
+  transition: transform 8s ease;
+}
+
+.shop-hero:hover .shop-hero__img {
+  transform: scale(1.04);
+}
+
+.shop-hero__inner {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 var(--container-px) 56px;
+  max-width: var(--container-max);
+  margin: 0 auto;
+}
+
+.shop-hero__breadcrumb {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #ffffff;
+  margin-bottom: 20px;
+}
+
+.shop-hero__breadcrumb a {
+  color: rgba(247, 243, 236, 0.6);
+  transition: color var(--t-fast);
+}
+
+.shop-hero__breadcrumb a:hover {
+  color: var(--color-paper-white);
+}
+
+.shop-hero__breadcrumb span {
+  margin: 0 8px;
+}
+
+.shop-hero__title {
+  font-family: var(--font-heading);
+  font-size: clamp(52px, 6vw, 84px);
+  font-weight: 500;
+  line-height: 0.92;
+  letter-spacing: -2px;
+  color: var(--color-paper-white);
+  margin-bottom: 20px;
+}
+
+.shop-hero__title em {
+  font-style: italic;
+  color: #ffffff;
+}
+
+.shop-hero__meta {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.shop-hero__count {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.shop-hero__rule {
+  width: 32px;
+  height: 1px;
+  background: rgba(247, 243, 236, 0.3);
+}
+
+.shop-hero__season {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.shop-hero::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 280px;
+  background: linear-gradient(to top, rgba(31, 30, 27, 0.72) 0%, transparent 100%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.cat-chips {
+  border-bottom: 1px solid #cdcdcd;
+  background: #f6f6f6;
+  position: sticky;
+  top: 72px;
+  z-index: 90;
+}
+
+.cat-chips__inner {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0 var(--container-px);
+  max-width: var(--container-max);
+  margin: 0 auto;
+}
+
+.cat-chips__inner::-webkit-scrollbar {
+  display: none;
+}
+
+.cat-chips__item {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: #767676;
+  padding: 16px 20px;
+  border-bottom: 2px solid transparent;
+  transition: color var(--t-fast), border-color var(--t-fast);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cat-chips__item:hover {
+  color: var(--color-ink-black);
+}
+
+.cat-chips__item--active {
+  color: var(--color-clay-brown);
+  border-bottom-color: var(--color-clay-brown);
+}
+
+.sale-strip {
+  background: var(--color-clay-brown);
+  padding: 18px var(--container-px);
+}
+
+.sale-strip__inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.sale-strip__left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.sale-strip__label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: rgba(247, 243, 236, 0.75);
+}
+
+.sale-strip__headline {
+  font-family: var(--font-heading);
+  font-size: 24px;
+  font-weight: 500;
+  color: var(--color-paper-white);
+  letter-spacing: -0.3px;
+}
+
+.sale-strip__timer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sale-strip__unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(31, 30, 27, 0.25);
+  padding: 8px 12px;
+  border-radius: 4px;
+}
+
+.sale-strip__num {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--color-paper-white);
+}
+
+.sale-strip__lbl {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: rgba(247, 243, 236, 0.65);
+  margin-top: 3px;
+}
+
+.sale-strip__colon {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  color: rgba(247, 243, 236, 0.5);
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.sale-strip__cta {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--color-paper-white);
+  border: 1.5px solid rgba(247, 243, 236, 0.5);
+  padding: 12px 24px;
+  transition: background var(--t-fast), border-color var(--t-fast);
+}
+
+.sale-strip__cta:hover {
+  background: rgba(247, 243, 236, 0.15);
+  border-color: var(--color-paper-white);
+}
+
+.shop-layout {
+  padding: 56px 0 var(--section-py);
+}
+
+.shop-layout__inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--container-px);
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 56px;
+  align-items: start;
+}
+
+.shop-sidebar {
+  position: sticky;
+  top: calc(72px + 49px + 16px);
+  background: #f6f6f6;
+  border: 1px #f9f9f9;
+  border-radius: 6px;
+  padding: 28px 24px 24px;
+}
+
+.shop-sidebar__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(184, 170, 154, 0.4);
+}
+
+.shop-sidebar__heading {
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 500;
+  font-style: italic;
+  color: var(--color-ink-black);
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.shop-sidebar__active-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  font-size: 10px;
+  font-weight: 700;
+  font-style: normal;
+  background: var(--color-clay-brown);
+  color: #fff;
+  border-radius: 50%;
+  letter-spacing: 0;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.shop-sidebar__header-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.shop-filter {
+  border-bottom: 1px solid rgba(184, 170, 154, 0.3);
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+}
+
+.shop-filter:last-of-type {
+  border-bottom: none;
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+
+.shop-filter__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--color-ink-black);
+  padding-bottom: 14px;
+  cursor: pointer;
+  transition: color var(--t-fast);
+}
+
+.shop-filter__toggle:hover {
+  color: var(--color-clay-brown);
+}
+
+.shop-filter__toggle-icon {
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-warm-stone);
+  transition: transform var(--t-med);
+  flex-shrink: 0;
+}
+
+.shop-filter.is-open .shop-filter__toggle-icon {
+  transform: rotate(180deg);
+}
+
+.shop-filter__body {
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.shop-filter.is-open .shop-filter__body {
+  display: flex;
+}
+
+.shop-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+}
+
+.shop-toggle-label {
+  font-size: 13px;
+  color: var(--color-ink-black);
+  font-weight: 500;
+}
+
+.shop-toggle {
+  width: 38px;
+  height: 22px;
+  background: rgba(184, 170, 154, 0.5);
+  border-radius: 100px;
+  position: relative;
+  cursor: pointer;
+  transition: background var(--t-fast);
+  flex-shrink: 0;
+}
+
+.shop-toggle.is-on {
+  background: var(--color-clay-brown);
+}
+
+.shop-toggle::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  transition: transform var(--t-fast);
+}
+
+.shop-toggle.is-on::after {
+  transform: translateX(16px);
+}
+
+.shop-price-range {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 4px 0;
+}
+
+.shop-price-values {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--color-ink-black);
+  font-weight: 600;
+}
+
+.shop-price-values span:nth-child(2) {
+  color: var(--color-warm-stone);
+  font-weight: 400;
+  font-size: 11px;
+}
+
+/* The filled portion of the track.
+   ─────────────────────────────────
+   The source hard-coded this gradient's stop at 65%, so the fill sat in the
+   same place no matter where the handle was — its slider was decorative and
+   nothing read its value. `--range-fraction` is set by shop-filter.ts (0–1).
+
+   The stop is not a plain percentage: a range input's thumb centre travels
+   from `thumb/2` to `width - thumb/2`, never to the very edge. Ending the fill
+   at `50%` of the track would leave it visibly short of a handle at the
+   halfway point. Offsetting by half the thumb makes the two line up. */
+.shop-range-input {
+  --range-thumb: 18px;
+  --range-fraction: 1;
+  --range-stop: calc(var(--range-thumb) / 2 + (100% - var(--range-thumb)) * var(--range-fraction));
+
+  width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 2px;
+  background: linear-gradient(
+    to right,
+    var(--color-clay-brown) 0,
+    var(--color-clay-brown) var(--range-stop),
+    rgba(184, 170, 154, 0.4) var(--range-stop)
+  );
+  border-radius: 2px;
+  outline: none;
+}
+
+.shop-range-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  border: 2px solid var(--color-clay-brown);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+  transition: box-shadow var(--t-fast);
+}
+
+.shop-range-input::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 0 4px rgba(160, 96, 61, 0.12);
+}
+
+/* Firefox needs its own thumb rule — the -webkit- one does nothing there, so
+   the handle rendered as the browser default. The source had no Firefox rule
+   at all. */
+.shop-range-input::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  border: 2px solid var(--color-clay-brown);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+  transition: box-shadow var(--t-fast);
+}
+
+.shop-range-input::-moz-range-thumb:hover {
+  box-shadow: 0 0 0 4px rgba(160, 96, 61, 0.12);
+}
+
+.shop-range-input:focus-visible::-webkit-slider-thumb,
+.shop-range-input:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 4px rgba(160, 96, 61, 0.35);
+}
+
+.shop-check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.shop-check-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  padding: 7px 8px;
+  margin: 0 -8px;
+  border-radius: 4px;
+  transition: background var(--t-fast);
+}
+
+.shop-check-item:hover {
+  background: rgba(160, 96, 61, 0.07);
+}
+
+.shop-check-box {
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid rgba(184, 170, 154, 0.8);
+  border-radius: 3px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--t-fast), border-color var(--t-fast);
+  background: #fff;
+}
+
+.shop-check-item.is-checked .shop-check-box {
+  background: var(--color-clay-brown);
+  border-color: var(--color-clay-brown);
+}
+
+.shop-check-item.is-checked .shop-check-box::after {
+  content: '';
+  width: 8px;
+  height: 5px;
+  border-left: 1.5px solid white;
+  border-bottom: 1.5px solid white;
+  transform: rotate(-45deg) translate(1px, -1px);
+}
+
+.shop-check-label {
+  font-size: 14px;
+  color: var(--color-ink-black);
+  font-weight: 500;
+  flex: 1;
+  transition: color var(--t-fast);
+}
+
+.shop-check-item:hover .shop-check-label,
+    .shop-check-item.is-checked .shop-check-label {
+  color: var(--color-ink-black);
+  font-weight: 500;
+}
+
+.shop-check-count {
+  font-size: 12px;
+  color: #000000;
+  font-weight: 400;
+  background: #e1e1e1;
+  border-radius: 100px;
+  padding: 1px 7px;
+  line-height: 18px;
+}
+
+.shop-color-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 4px 0;
+}
+
+.shop-color-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(31, 30, 27, 0.1);
+  cursor: pointer;
+  transition: transform var(--t-fast), box-shadow var(--t-fast);
+  position: relative;
+}
+
+.shop-color-swatch:hover {
+  transform: scale(1.12);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.shop-color-swatch.is-selected {
+  box-shadow: 0 0 0 2px var(--color-paper-white), 0 0 0 3.5px var(--color-clay-brown);
+}
+
+.shop-sidebar__clear {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--color-warm-stone);
+  cursor: pointer;
+  transition: color var(--t-fast);
+  white-space: nowrap;
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--font-body);
+}
+
+.shop-sidebar__clear.is-visible {
+  display: flex;
+}
+
+.shop-sidebar__clear:hover {
+  color: var(--color-clay-brown);
+}
+
+.shop-sidebar__clear:hover .shop-sidebar__active-count {
+  background: var(--color-clay-brown);
+}
+
+.shop-main {
+
+}
+
+.shop-sort-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #dddddd;
+  margin-bottom: 40px;
+}
+
+.shop-sort-bar__left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.shop-filter-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--color-ink-black);
+  color: #fff;
+  border-radius: 100px;
+  padding: 10px 22px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  transition: background var(--t-fast);
+  flex-shrink: 0;
+}
+
+.shop-filter-pill:hover {
+  background: var(--color-clay-brown);
+}
+
+.shop-sort-bar__count {
+  font-size: 13px;
+  color: var(--color-clay-brown);
+  font-weight: 600;
+}
+
+.shop-sort-bar__right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.shop-sort-label {
+  font-size: 13px;
+  color: var(--color-warm-stone);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.shop-sort-select {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-ink-black);
+  background: transparent;
+  border: 1.5px solid #dddddd;
+  border-radius: 100px;
+  padding: 8px 36px 8px 18px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23B8AA9A' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  cursor: pointer;
+  transition: border-color var(--t-fast);
+}
+
+.shop-sort-select:hover {
+  border-color: var(--color-clay-brown);
+}
+
+.shop-sort-select:focus-visible {
+  outline: 2px solid var(--color-clay-brown);
+  outline-offset: 2px;
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gap) 28px;
+}
+
+/* NOT CURRENTLY REACHABLE. The grid/list view toggle was removed on request;
+   this is the layout it switched to. Kept because restoring the control is
+   then just the two buttons and their handler — see the note in shop.astro.
+   Delete both together if the feature is dropped for good. */
+.shop-grid.is-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.shop-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding-top: 64px;
+}
+
+.shop-page-btn {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-ink-black);
+  border: 1.5px solid rgba(184, 170, 154, 0.4);
+  transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+}
+
+.shop-page-btn:hover {
+  border-color: var(--color-clay-brown);
+  color: var(--color-clay-brown);
+}
+
+.shop-page-btn.is-active {
+  background: var(--color-ink-black);
+  color: var(--color-paper-white);
+  border-color: var(--color-ink-black);
+}
+
+.shop-page-btn--arrow {
+  border-color: rgba(184, 170, 154, 0.4);
+  color: var(--color-warm-stone);
+}
+
+.shop-page-btn--arrow:hover {
+  color: var(--color-ink-black);
+  border-color: var(--color-ink-black);
+}
+
+.promo-banners {
+  padding: var(--section-py) 0;
+  background: #f6f6f6
+}
+
+.promo-banners__inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--container-px);
+}
+
+.promo-banners__label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--color-warm-stone);
+  margin-bottom: 40px;
+}
+
+.promo-banners__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.promo-banner {
+  position: relative;
+  aspect-ratio: 3/4;
+  overflow: hidden;
+  background: var(--color-soft-sand);
+}
+
+.promo-banner__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s ease;
+}
+
+.promo-banner:hover .promo-banner__img {
+  transform: scale(1.06);
+}
+
+.promo-banner__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(31, 30, 27, 0.68) 0%, rgba(31, 30, 27, 0.08) 50%, transparent 100%);
+}
+
+.promo-banner__body {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 36px 32px;
+  z-index: 2;
+}
+
+.promo-banner__discount {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--color-clay-brown);
+  background: rgba(247, 243, 236, 0.95);
+  padding: 4px 12px;
+  margin-bottom: 14px;
+}
+
+.promo-banner__title {
+  font-family: var(--font-heading);
+  font-size: 42px;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.5px;
+  color: var(--color-paper-white);
+  margin-bottom: 6px;
+}
+
+.promo-banner__sub {
+  font-size: 16px;
+  font-weight: 500;
+  color: #ffffff;
+  margin-bottom: 20px;
+}
+
+.promo-banner__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--color-paper-white);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-color: rgba(247, 243, 236, 0.4);
+  transition: text-decoration-color var(--t-fast);
+}
+
+.promo-banner__link:hover {
+  text-decoration-color: var(--color-paper-white);
+}
+
+@media (max-width: 768px) {
+  .shop-hero {
+    height: 360px;
+  }
+
+  .shop-hero__inner {
+    padding-bottom: 40px;
+  }
+}
+
+@media (max-width: 640px) {
+  .shop-hero {
+    height: 300px;
+  }
+}
+
+@media (max-width: 640px) {
+  .sale-strip__left {
+    flex-wrap: wrap;
+  }
+
+  .sale-strip__num {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 1280px) {
+  .shop-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .promo-banners__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .promo-banners__grid .promo-banner:last-child {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .promo-banners__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .promo-banners__grid .promo-banner:last-child {
+    display: flex;
+  }
+}
+
+@media (max-width: 1100px) {
+  .shop-layout__inner {
+    grid-template-columns: 240px 1fr;
+    gap: 40px;
+  }
+}
+
+@media (max-width: 900px) {
+  .shop-layout__inner {
+    grid-template-columns: 1fr;
+  }
+
+  .shop-sidebar {
+    position: static;
+    display: none;
+  }
+
+  /* Below the breakpoint the sidebar is hidden by default, so the toggle
+     REVEALS it. The desktop half of this pair is at the end of the file. */
+  .shop-layout__inner.is-filters-toggled .shop-sidebar {
+    display: block;
+    margin-bottom: 32px;
+  }
+
+  .shop-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .shop-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+}
+
+/* ── Additions ─────────────────────────────────────────────────────────
+   States the source had no need for, because nothing ever filtered. */
+
+/* Shown when a filter combination matches nothing. Without it, the grid just
+   went blank. */
+.shop-empty {
+  grid-column: 1 / -1;
+  padding: 72px 24px;
+  text-align: center;
+}
+
+.shop-empty__title {
+  font-family: var(--font-heading);
+  font-size: 30px;
+  font-weight: 500;
+  color: var(--color-ink-black);
+  margin-bottom: 10px;
+}
+
+.shop-empty__text {
+  font-size: 16px;
+  color: var(--color-olive-gray);
+  margin-bottom: 24px;
+}
+
+/* Cards hidden by a filter. A class rather than an inline style, so the state
+   is inspectable and cannot fight the grid's own display value. */
+.product-card[hidden] {
+  display: none;
+}
+
+.shop-check-item:focus-visible,
+.shop-toggle:focus-visible,
+.cat-chips__item:focus-visible,
+.shop-page-btn:focus-visible {
+  outline: 2px solid var(--color-clay-brown);
+  outline-offset: 3px;
+}
+
+/* ── Sort bar on small screens ─────────────────────────────────────────
+   `justify-content: space-between` across a filter pill, a count, a sort
+   select and a view toggle needs about 500px. With no wrap it simply overflowed
+   — the shop page scrolled sideways by 144px on a phone.
+
+   Two rows instead: the pill and count above, the sort controls below. */
+@media (max-width: 640px) {
+  .shop-sort-bar {
+    flex-wrap: wrap;
+    row-gap: 16px;
+  }
+
+  .shop-sort-bar__left,
+  .shop-sort-bar__right {
+    /* Each group takes a full row rather than being squeezed side by side. */
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+}
+
+/* And once more on the sort bar's two groups — they are flex children, so the
+   same `min-width: auto` floor applied and the row could not compress on a
+   360px screen even after it was allowed to wrap. */
+.shop-sort-bar__left,
+.shop-sort-bar__right {
+  min-width: 0;
+}
+
+/* The overflow actually originates one level up: `.shop-main` is a grid child
+   of `.shop-layout__inner`, so it carried the same `min-width: auto` floor and
+   refused to narrow past its widest descendant. Fixing the sort bar alone did
+   nothing while its container could not shrink — the release valve has to go
+   on the grid child itself. */
+.shop-layout__inner > * {
+  min-width: 0;
+}
+
+/* At 320px the sort row wraps to two lines, but its right-hand group — the
+   sort <select> plus the grid/list view toggle — still needs more than 280px
+   side by side. Below that width the toggle goes on its own line rather than
+   hanging off the screen. */
+@media (max-width: 340px) {
+  .shop-sort-bar__right {
+    flex-wrap: wrap;
+    row-gap: 12px;
+  }
+
+}
+
+
+/* ── Filter toggle ─────────────────────────────────────────────────────
+   One button, two defaults.
+
+   Above 900px the sidebar is part of the layout and always shown, so the
+   "Filters" pill COLLAPSES it and the grid closes up to a single column.
+   Below 900px the sidebar starts hidden and the same pill REVEALS it.
+
+   `is-filters-toggled` therefore means "the opposite of whatever this
+   breakpoint shows by default" — one class, no flash of the wrong state
+   before JavaScript runs, and no second button.
+
+   The source shipped this pill with `aria-label="Toggle filters"` and no
+   behaviour at all; the port then added a SECOND trigger and wired the handler
+   to that one, so the visible button did nothing. There is one trigger now. */
+@media (min-width: 901px) {
+  .shop-layout__inner.is-filters-toggled {
+    grid-template-columns: 1fr;
+  }
+
+  .shop-layout__inner.is-filters-toggled .shop-sidebar {
+    display: none;
+  }
+}
+
+/* Reads as un-pressed whenever the filters are hidden, at either width. */
+.shop-filter-pill[aria-expanded='false'] {
+  background: transparent;
+  color: var(--color-ink-black);
+  border: 1.5px solid rgba(184, 170, 154, 0.5);
+}
+
+/* ── Links inside the hero ─────────────────────────────────────────────
+   `.text-link` is ink-black — correct on the paper-white pages it was written
+   for, and nearly invisible over a darkened photograph. The collection and
+   category heroes put one right next to white text, so it read as a smudge.
+
+   Same treatment as `.promo-bar__link`, the theme's other light-on-dark link:
+   paper-white with a clay-brown underline. */
+.shop-hero .text-link {
+  color: var(--color-paper-white);
+  text-decoration-color: var(--color-clay-brown);
+}
+
+.shop-hero .text-link:hover {
+  color: var(--color-clay-brown);
+  text-decoration-color: var(--color-paper-white);
+}

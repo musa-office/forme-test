@@ -1,0 +1,113 @@
+/* ============================================================
+   ORDER CONFIRMATION
+   ============================================================
+   Imported by src/pages/order-confirmation.astro.
+
+   NEW IN THE PORT — the source theme had no confirmation page. Its checkout's
+   "Place order" button swapped the panel for an inline success message, so
+   there was no URL to return to, nothing to bookmark, and nowhere for a
+   payment provider to redirect back to.
+
+   Written in the theme's register: Cormorant display heading, clay-brown
+   accent, generous measure.
+   ============================================================ */
+
+.oc {
+  padding: 120px 0 var(--section-py);
+}
+
+.oc__inner {
+  max-width: 640px;
+}
+
+.oc__eyebrow {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--color-clay-brown);
+  margin-bottom: 18px;
+}
+
+.oc__title {
+  font-family: var(--font-heading);
+  font-size: clamp(40px, 6vw, 62px);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -1.4px;
+  color: var(--color-ink-black);
+}
+
+.oc__title em {
+  font-style: italic;
+  color: var(--color-clay-brown);
+}
+
+.oc__lead {
+  margin-top: 22px;
+  font-size: 18px;
+  line-height: 1.65;
+  color: var(--color-olive-gray);
+}
+
+.oc__lead code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 14px;
+  background: var(--color-soft-sand);
+  padding: 1px 5px;
+}
+
+.oc__receipt {
+  margin-top: 40px;
+  border: 1px solid var(--color-warm-stone);
+  padding: 28px;
+}
+
+.oc__actions {
+  margin-top: 40px;
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.oc__note {
+  margin-top: 36px;
+  padding-top: 28px;
+  border-top: 1px solid var(--color-warm-stone);
+  font-size: 15px;
+  color: var(--color-olive-gray);
+}
+
+@media (max-width: 640px) {
+  .oc {
+    padding: 72px 0 var(--section-py);
+  }
+}
+
+/* Receipt rows, filled by /api/checkout/status. */
+.oc__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-warm-stone);
+  font-size: 16px;
+}
+
+.oc__row:last-child {
+  border-bottom: none;
+}
+
+.oc__row--muted {
+  color: var(--color-olive-gray);
+  font-size: 15px;
+}
+
+.oc__row--total {
+  font-weight: 700;
+  border-top: 1px solid var(--color-ink-black);
+  border-bottom: none;
+  margin-top: 8px;
+  padding-top: 16px;
+}

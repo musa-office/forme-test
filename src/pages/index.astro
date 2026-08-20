@@ -1,0 +1,536 @@
+---
+/**
+ * / — the homepage, ported from frome-homepage.html.
+ *
+ * Section numbering (S2 … S12) is kept from the source, minus S12 which is the
+ * footer and now lives in the shared chrome.
+ *
+ * Everything shoppable comes from the catalog. The source hard-coded its four
+ * editor's picks in markup and its six flash-sale products in a JavaScript
+ * `SLIDES` array, both with their own prices — which is how the homepage came
+ * to disagree with the shop about what things cost.
+ */
+import PageLayout from '@/layouts/PageLayout.astro';
+import Img from '@/components/ui/Img.astro';
+import Icon from '@/components/ui/Icon.astro';
+import ProductCard from '@/components/product/ProductCard.astro';
+import SaleCard from '@/components/product/SaleCard.astro';
+import ArticleCard from '@/components/ArticleCard.astro';
+import { getCollection } from 'astro:content';
+import { byCollection, categoriesWithCounts, productBySlug } from '@/data/products';
+import { formatMoney } from '@/lib/money';
+import {
+  BANNER_CARDS,
+  CATEGORY_PHOTOS,
+  FEATURE_STORY,
+  FLASH_SALE,
+  HERO,
+  HERO_STATS,
+  NEWSLETTER,
+  QUOTE,
+  ROOM_STUDY,
+} from '@/data/home';
+import '@/styles/pages/home.css';
+
+const picks = (await byCollection('editors-picks')).slice(0, 4);
+const saleProducts = (await byCollection('flash-sale')).slice(0, 6);
+const categories = await categoriesWithCounts();
+
+// Real prices for the room-study thumbnails, instead of the source's
+// hard-coded "€ 2,640" for products that existed nowhere else.
+const roomItems = (
+  await Promise.all(
+    ROOM_STUDY.items.map(async (item) => ({ ...item, product: await productBySlug(item.slug) })),
+  )
+).filter((item) => item.product);
+
+const posts = (await getCollection('journal', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 3);
+
+// The panel shows three cards at a time; the slider pages through them.
+const saleSlides = [saleProducts.slice(0, 2), saleProducts.slice(2, 4), saleProducts.slice(4, 6)].filter(
+  (slide) => slide.length > 0,
+);
+---
+
+<PageLayout
+  title="Forme — An Edit for the Contemporary Interior"
+  description="A curated edit of furniture and objects for rooms that tell a story. Shop the collection."
+  activeNav="The Edit"
+>
+  {/* ── S2 — MAGAZINE COVER HERO ─────────────────────────────────────── */}
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero__content">
+      <span class="hero__ghost-num" aria-hidden="true">01</span>
+
+      <div class="hero__top">
+        <div class="hero__badge reveal">
+          <span class="hero__badge-dot" aria-hidden="true"></span>
+          {HERO.badge}
+        </div>
+        <h1 class="hero__title reveal reveal--d1" id="hero-title">
+          {HERO.titleBefore}<br />
+          <span class="hero__word-accent"><em>{HERO.titleAccent}</em></span>
+          {HERO.titleAfter}
+        </h1>
+      </div>
+
+      <div class="hero__rule reveal reveal--d2" aria-hidden="true"></div>
+
+      <div class="hero__mid reveal reveal--d2">
+        <p class="hero__body">{HERO.body}</p>
+        <div class="hero__actions">
+          <a href={HERO.primaryCta.href} class="btn btn--primary">{HERO.primaryCta.label}</a>
+          <a href={HERO.secondaryCta.href} class="btn btn--secondary">{HERO.secondaryCta.label}</a>
+        </div>
+      </div>
+
+      <div class="hero__foot reveal reveal--d3" aria-hidden="true">
+        <div class="hero__scroll-hint">
+          <span class="hero__scroll-line"></span>
+          Scroll to explore
+        </div>
+        <span class="hero__edit-ref">{HERO.editRef}</span>
+      </div>
+    </div>
+
+    <div class="hero__media" aria-hidden="true">
+      <span class="hero__media-label">{HERO.mediaLabel}</span>
+      <Img
+        class="hero__img"
+        filename={HERO.image}
+        alt=""
+        loading="eager"
+        fetchpriority="high"
+        widths={[720, 1080, 1600]}
+        sizes="(max-width: 1024px) 100vw, 50vw"
+      />
+      <div class="hero__caption">
+        <span class="hero__caption-text">
+          {HERO.caption[0]}<br />
+          {HERO.caption[1]}
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <div class="hero-stats" aria-label="At a glance">
+    <div class="hero-stats__inner">
+      {
+        HERO_STATS.map((stat, i) => (
+          <>
+            {i > 0 && <div class="hero-stats__sep" aria-hidden="true" />}
+            <div class="hero-stats__item">
+              <span class="hero-stats__num">{stat.value}</span>
+              <span class="hero-stats__label">{stat.label}</span>
+            </div>
+          </>
+        ))
+      }
+    </div>
+  </div>
+
+  {/* ── S3 — BANNER ──────────────────────────────────────────────────── */}
+  <section class="banner" aria-label="Shop by category">
+    {
+      BANNER_CARDS.map((card, i) => (
+        <a
+          href={card.href}
+          class:list={['banner-card', 'reveal', i > 0 && `reveal--d${i}`]}
+          aria-label={`Shop ${card.eyebrow}`}
+        >
+          <Img
+            class="banner-card__img"
+            filename={card.image}
+            alt={card.imageAlt}
+            widths={[480, 960]}
+            sizes="(max-width: 900px) 100vw, 33vw"
+          />
+          <div class="banner-card__overlay" aria-hidden="true" />
+          <span class="banner-card__eyebrow">{card.eyebrow}</span>
+          <div class="banner-card__body">
+            <h2 class="banner-card__heading">
+              {card.heading[0]}
+              <br />
+              {card.heading[1]}
+            </h2>
+            <span class="banner-card__cta">
+              Shop Now
+              <Icon name="arrow-right" size={16} />
+            </span>
+          </div>
+        </a>
+      ))
+    }
+  </section>
+
+  {/* ── S4 — CURATED CATEGORIES ──────────────────────────────────────── */}
+  <section class="categories" aria-labelledby="cat-title">
+    <div class="container">
+      <div class="categories__inner">
+        <div class="cat-photos reveal">
+          {
+            CATEGORY_PHOTOS.map((photo) => {
+              const category = categories.find((c) => c.slug === photo.slug);
+              return (
+                <a href={`/categories/${photo.slug}`} class="cat-photo" aria-label={`Shop ${photo.displayName}`}>
+                  <Img
+                    class="cat-photo__img"
+                    filename={photo.image}
+                    alt={photo.imageAlt}
+                    widths={[380, 760]}
+                    sizes="(max-width: 900px) 50vw, 22vw"
+                  />
+                  <div class="cat-photo__overlay" aria-hidden="true" />
+                  <div class="cat-photo__label">
+                    <span class="cat-photo__name">{photo.displayName}</span>
+                    <span class="cat-photo__count">{category?.count ?? 0}</span>
+                  </div>
+                </a>
+              );
+            })
+          }
+        </div>
+
+        <div class="categories__content reveal reveal--d1">
+          <p class="categories__eyebrow">The Edit by Room</p>
+          <h2 class="categories__heading" id="cat-title">Explore Collections</h2>
+
+          <nav class="cat-list" aria-label="Product categories">
+            {
+              categories.map((category) => (
+                <a href={`/categories/${category.slug}`} class="cat-list__row">
+                  <div class="cat-list__name-wrap">
+                    <span class="cat-list__name">{category.label}</span>
+                    {/* Real counts. The source printed 48 / 32 / 24 / 36 beside
+                        a catalogue that has 8 / 5 / 1 / 5. */}
+                    <span class="cat-list__count">{category.count}</span>
+                  </div>
+                  <span class="cat-list__icon" aria-hidden="true">
+                    <Icon name="chevron-right" size={16} />
+                  </span>
+                </a>
+              ))
+            }
+          </nav>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* ── S5 — EDITOR'S PICKS ──────────────────────────────────────────── */}
+  <section class="products section" aria-labelledby="picks-title">
+    <div class="container">
+      <div class="products__header">
+        <div>
+          <p class="products__label reveal">Editor's Picks</p>
+          <h2 class="products__heading reveal reveal--d1" id="picks-title">Chosen this season</h2>
+        </div>
+        <a href="/collections/editors-picks" class="text-link reveal reveal--d1">See all picks</a>
+      </div>
+
+      <div class="products__grid">
+        {
+          picks.map((product, i) => (
+            <ProductCard
+              product={product}
+              class={['reveal', i > 0 && `reveal--d${Math.min(i, 3)}`].filter(Boolean).join(' ')}
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+            />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {/* ── S6 — ROOM STUDY ──────────────────────────────────────────────── */}
+  <section class="room-study" aria-labelledby="room-title">
+    <div class="room-study__inner">
+      <div class="room-study__media">
+        <Img
+          filename={ROOM_STUDY.image}
+          alt={ROOM_STUDY.imageAlt}
+          widths={[640, 1280]}
+          sizes="(max-width: 1024px) 100vw, 50vw"
+        />
+        <span class="room-study__badge">{ROOM_STUDY.badge}</span>
+        <span class="room-study__section-num">{ROOM_STUDY.sectionNum}</span>
+      </div>
+
+      <div class="room-study__content">
+        <div class="room-study-inner">
+          <p class="room-study__label">{ROOM_STUDY.label}</p>
+          <h2 class="room-study__heading reveal" id="room-title">
+            {ROOM_STUDY.heading[0]}
+            <br />
+            {ROOM_STUDY.heading[1]}
+          </h2>
+          <p class="room-study__body reveal reveal--d1">{ROOM_STUDY.body}</p>
+
+          <div class="room-study__items reveal reveal--d2">
+            {
+              roomItems.map((item) => (
+                <a class="room-study__item" href={`/products/${item.product!.slug}`}>
+                  <div class="room-study__thumb">
+                    <Img filename={item.thumb} alt="" widths={[120, 240]} sizes="80px" />
+                  </div>
+                  <span class="room-study__item-name">{item.product!.name}</span>
+                  <span class="room-study__item-price">
+                    {formatMoney(item.product!.price)}
+                    {item.suffix ? ` ${item.suffix}` : ''}
+                  </span>
+                </a>
+              ))
+            }
+          </div>
+
+          {/* The source's only use of `.btn--ghost-lt`. Dropping it in the port
+              left that rule — whose two conflicting versions M2 had to
+              adjudicate — with no element at all. */}
+          <a href={ROOM_STUDY.cta.href} class="btn btn--ghost-lt reveal reveal--d3">
+            {ROOM_STUDY.cta.label}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* ── S7 — FEATURE STORY ───────────────────────────────────────────── */}
+  <section class="feature-story section" aria-labelledby="story-title">
+    <div class="container">
+      <div class="feature-story__inner">
+        <div class="reveal">
+          <p class="feature-story__label">{FEATURE_STORY.label}</p>
+          <h2 class="feature-story__heading" id="story-title">
+            {FEATURE_STORY.heading[0]}
+            <br />
+            {FEATURE_STORY.heading[1]}
+          </h2>
+          <p class="feature-story__body">{FEATURE_STORY.body}</p>
+          <a href={FEATURE_STORY.cta.href} class="text-link">{FEATURE_STORY.cta.label}</a>
+        </div>
+
+        <div class="feature-story__media reveal reveal--d1" aria-hidden="true">
+          <div class="fs-img fs-img--tall">
+            <Img filename={FEATURE_STORY.images.tall} alt="" widths={[320, 640]} sizes="30vw" />
+          </div>
+          {
+            FEATURE_STORY.images.square.map((src) => (
+              <div class="fs-img fs-img">
+                <Img filename={src} alt="" widths={[240, 480]} sizes="22vw" />
+              </div>
+            ))
+          }
+          <p class="feature-story__img-caption">{FEATURE_STORY.caption}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* ── S8 — FLASH SALE ──────────────────────────────────────────────── */}
+  {
+    saleProducts.length > 0 && (
+      <section class="flash-sale" aria-labelledby="sale-headline" data-countdown-root>
+        <div class="container">
+          <div class="flash-sale__header reveal">
+            <h2 class="flash-sale__headline" id="sale-headline">{FLASH_SALE.headline}</h2>
+            <div
+              class="flash-sale__countdown"
+              role="timer"
+              aria-label="Sale ends in"
+              data-countdown-until={FLASH_SALE.endsAt}
+            >
+              {[
+                ['cd-days', 'Days'],
+                ['cd-hours', 'Hours'],
+                ['cd-mins', 'Minutes'],
+                ['cd-secs', 'Seconds'],
+              ].map(([id, label], i) => (
+                <>
+                  {i > 0 && (
+                    <span class="countdown__sep" aria-hidden="true">
+                      :
+                    </span>
+                  )}
+                  <div class="countdown__unit">
+                    <span class="countdown__num" id={id}>
+                      00
+                    </span>
+                    <span class="countdown__label">{label}</span>
+                  </div>
+                </>
+              ))}
+            </div>
+          </div>
+
+          <div class="flash-sale__body">
+            <div class="flash-sale__img-wrap reveal">
+              {FLASH_SALE.images.map((src, i) => {
+                // A lazy image that is hidden is never fetched, so the first
+                // click on the arrows used to show a blank frame while it
+                // downloaded. Two extra requests buys an instant slide.
+                const loading = i === 0 ? 'lazy' : 'eager';
+                return (
+                  <Img
+                    filename={src}
+                    alt={i === 0 ? FLASH_SALE.imageAlt : ''}
+                    widths={[640, 1280]}
+                    sizes="(max-width: 1024px) 100vw, 55vw"
+                    loading={loading}
+                    data-slide={i}
+                    hidden={i !== 0}
+                  />
+                );
+              })}
+              <div class="flash-sale__img-nav" aria-label="Browse sale images">
+                <button class="img-nav-btn" type="button" data-slide-prev aria-label="Previous image">
+                  <Icon name="arrow-left" size={18} />
+                </button>
+                <button class="img-nav-btn" type="button" data-slide-next aria-label="Next image">
+                  <Icon name="arrow-right" size={18} />
+                </button>
+              </div>
+            </div>
+
+            <div class="flash-sale__panel reveal reveal--d1">
+              <h3 class="flash-sale__panel-heading">{FLASH_SALE.panelHeading}</h3>
+              {saleSlides.map((slide, i) => (
+                <div class="flash-sale__cards" data-slide={i} hidden={i !== 0}>
+                  {slide.map((product) => (
+                    <SaleCard product={product} />
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {/* ── S9 — DESIGNER QUOTE ──────────────────────────────────────────── */}
+  <section class="quote-section" aria-labelledby="quote-text">
+    <div class="container">
+      <div class="quote-section__rule reveal" aria-hidden="true"></div>
+      <blockquote>
+        <p class="quote-section__text reveal reveal--d1" id="quote-text">
+          &ldquo;{QUOTE.before} <em>{QUOTE.accent}</em> {QUOTE.after}&rdquo;
+        </p>
+        <footer class="quote-section__attr reveal reveal--d2">
+          <span class="quote-section__attr-line" aria-hidden="true"></span>
+          <cite class="quote-section__attr-name">{QUOTE.attribution}</cite>
+        </footer>
+      </blockquote>
+    </div>
+  </section>
+
+  {/* ── S10 — DESIGN JOURNAL ─────────────────────────────────────────── */}
+  <section class="journal" aria-labelledby="journal-title">
+    <div class="container">
+      <div class="journal__header">
+        <div>
+          <p class="journal__label reveal">The Journal</p>
+          <h2 class="journal__heading reveal reveal--d1" id="journal-title">Notes from the studio</h2>
+        </div>
+        <a href="/journal" class="text-link reveal reveal--d1">All entries</a>
+      </div>
+
+      <div class="journal__grid">
+        {
+          posts.map((post, i) => (
+            <ArticleCard post={post} class={['reveal', i > 0 && `reveal--d${i}`].filter(Boolean).join(' ')} />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {/* ── S11 — NEWSLETTER ─────────────────────────────────────────────── */}
+  <section class="newsletter" aria-labelledby="newsletter-title">
+    <div class="container">
+      <div class="newsletter__inner">
+        <div class="newsletter__media reveal">
+          <Img
+            filename={NEWSLETTER.image}
+            alt={NEWSLETTER.imageAlt}
+            widths={[560, 1120]}
+            sizes="(max-width: 1024px) 100vw, 45vw"
+          />
+        </div>
+
+        <div class="newsletter__content reveal reveal--d1">
+          <div class="newsletter__icon" aria-hidden="true">
+            <Icon name="mail" size={22} />
+          </div>
+
+          <h2 class="newsletter__heading" id="newsletter-title">{NEWSLETTER.heading}</h2>
+          <p class="newsletter__sub">{NEWSLETTER.sub}</p>
+
+          <form class="newsletter__form" id="newsletterForm" novalidate>
+            <div class="newsletter__row">
+              <label for="newsletter-email" class="sr-only">Email address</label>
+              <input
+                class="newsletter__input"
+                id="newsletter-email"
+                type="email"
+                name="email"
+                placeholder="Email"
+                autocomplete="email"
+                required
+              />
+              <button class="newsletter__submit" type="submit">Subscribe</button>
+            </div>
+            <p class="newsletter__note" id="newsletterNote">{NEWSLETTER.note}</p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</PageLayout>
+
+<script>
+  import { initCountdown } from '@/lib/behaviors/countdown';
+
+  initCountdown();
+
+  // Flash-sale slider. The source drove this from a `SLIDES` array that also
+  // held the products and their prices; the products are server-rendered now,
+  // so this only swaps which slide is visible.
+  (() => {
+    // Scope this to the image wrap. '.flash-sale__panel' is the right-hand
+    // card column, so a bare document-wide query matched it too and hiding
+    // 'the next slide' hid the products.
+    const images = Array.from(
+      document.querySelectorAll<HTMLElement>('.flash-sale__img-wrap img'),
+    );
+    const cardSets = Array.from(document.querySelectorAll<HTMLElement>('.flash-sale__cards'));
+    const count = Math.max(images.length, cardSets.length);
+    if (count < 2) return;
+
+    let index = 0;
+    const show = (next: number) => {
+      index = (next + count) % count;
+      images.forEach((el, i) => (el.hidden = i !== index));
+      cardSets.forEach((el, i) => (el.hidden = i !== index));
+    };
+
+    document.querySelector('[data-slide-prev]')?.addEventListener('click', () => show(index - 1));
+    document.querySelector('[data-slide-next]')?.addEventListener('click', () => show(index + 1));
+  })();
+
+  // Newsletter. Demo-only, like the source — but it says so rather than
+  // silently doing nothing.
+  document.getElementById('newsletterForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const form = e.currentTarget as HTMLFormElement;
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+    const note = document.getElementById('newsletterNote');
+    if (note) note.textContent = 'Thank you — check your inbox to confirm.';
+    form.reset();
+    console.info('[forme] Newsletter sign-up is a demo. Wire it to your provider in src/pages/index.astro.');
+  });
+</script>

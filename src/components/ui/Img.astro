@@ -1,0 +1,80 @@
+---
+/**
+ * Image wrapper around astro:assets `<Image>`.
+ *
+ * Pass a `filename` as stored in the content/data layer. Raster files (jpg/png)
+ * go through Astro's optimizer — modern format, compression and optional
+ * responsive `srcset` — while keeping the exact CSS classes the theme uses, so
+ * layout is unchanged. SVGs (already optimal) fall back to a plain <img>.
+ * Width/height are inferred from the intrinsic image, so the correct aspect
+ * ratio is always reserved and there is no layout shift.
+ *
+ * This replaces the source theme's runtime width-rewriting hack
+ * (`imgSrc.replace(/w=\d+/, 'w=860')` on the Unsplash URLs) — pass `widths`
+ * and `sizes` instead and let the build emit a real srcset.
+ */
+import { Image } from 'astro:assets';
+import { getImageAsset, getImageUrl } from '@/lib/assets';
+
+interface Props {
+  filename: string;
+  alt: string;
+  class?: string;
+  loading?: 'lazy' | 'eager';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  decoding?: 'async' | 'sync' | 'auto';
+  widths?: number[];
+  sizes?: string;
+  /** Only used for the SVG fallback (SVGs have no intrinsic pixel size). */
+  width?: number;
+  height?: number;
+  /**
+   * Anything else — `hidden`, `data-*` — is forwarded to the emitted <img>.
+   * Callers use these to drive sliders and filters (the homepage's flash sale,
+   * the shop grid), so the wrapper must not swallow them.
+   */
+  [key: `data-${string}`]: unknown;
+  hidden?: boolean;
+}
+
+const {
+  filename,
+  alt,
+  class: className,
+  loading = 'lazy',
+  widths,
+  sizes,
+  width,
+  height,
+  ...rest
+} = Astro.props;
+
+const asset = getImageAsset(filename);
+---
+
+{
+  asset ? (
+    <Image
+      src={asset}
+      alt={alt}
+      class={className}
+      loading={loading}
+      format="webp"
+      quality={80}
+      widths={widths}
+      sizes={sizes}
+      {...rest}
+    />
+  ) : (
+    <img
+      src={getImageUrl(filename)}
+      alt={alt}
+      class={className}
+      loading={loading}
+      decoding="async"
+      width={width}
+      height={height}
+      {...rest}
+    />
+  )
+}

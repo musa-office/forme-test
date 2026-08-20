@@ -1,0 +1,15 @@
+---
+/**
+ * 404 — new in the port; the source theme had no error page.
+ *
+ * Worth building properly, because the source's internal links point at routes
+ * that do not exist yet (`/trade`, `/outdoor`, see PLACEHOLDER_ROUTES in
+ * src/config/site.ts), so this is genuinely reachable rather than theoretical.
+ *
+ * This is the prerendered `404.html` a static host serves. The server-side twin
+ * is `[...legacy].astro`; both render <NotFound> so the two cannot drift.
+ */
+import NotFound from '@/components/layout/NotFound.astro';
+---
+
+<NotFound />

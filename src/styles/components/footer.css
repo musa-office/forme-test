@@ -1,0 +1,290 @@
+/* ============================================================
+   FOOTER
+   ============================================================
+   Imported by src/components/layout/Footer.astro.
+
+   The one piece of chrome that survived the port intact: once whitespace and
+   HTML comments are normalised, the footer markup is identical in all seven
+   source files. Only two things differed, and both are handled:
+
+   1. frome-checkout.html renamed its SVG textPath id to `badge-circle-co`,
+      presumably to dodge a duplicate-id clash. As a single component the id
+      appears exactly once per page, so the theme keeps one id.
+   2. cart/contact used a slightly larger type scale (14px vs 13px copy, 14px
+      vs 11px labels with looser tracking). Five files against two; the
+      smaller scale is canonical — it is what the wordmark row is balanced
+      against.
+   ============================================================ */
+
+.footer {
+  background: var(--color-charcoal-green);
+  padding-top: 80px;
+}
+
+/* ── Top row: brand left, nav columns right ── */
+.footer__upper {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: 80px;
+  padding-bottom: 64px;
+  border-bottom: 1px solid rgba(184, 170, 154, 0.15);
+}
+
+.footer__brand {
+  display: flex;
+  flex-direction: column;
+}
+
+.footer__brand-label {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--color-clay-brown);
+  margin-bottom: 20px;
+}
+
+.footer__tagline {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--color-soft-sand);
+  margin-bottom: 36px;
+  max-width: 280px;
+}
+
+.footer__social {
+  display: flex;
+  gap: 12px;
+}
+
+.footer__social-link {
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(184, 170, 154, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-warm-stone);
+  transition:
+    color var(--t-fast),
+    border-color var(--t-fast);
+}
+
+.footer__social-link:hover {
+  color: var(--color-clay-brown);
+  border-color: var(--color-clay-brown);
+}
+
+.footer__social-link:focus-visible {
+  outline: 2px solid var(--color-clay-brown);
+  outline-offset: 2px;
+}
+
+/* ── 4-column nav grid ── */
+.footer__nav {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 32px;
+  padding-top: 8px;
+}
+
+.footer__col-heading {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--color-warm-stone);
+  margin-bottom: 20px;
+}
+
+.footer__links {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.footer__link {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--color-soft-sand);
+  transition: color var(--t-fast);
+}
+
+.footer__link:hover {
+  color: var(--color-clay-brown);
+}
+
+.footer__link:focus-visible,
+.footer__legal-link:focus-visible {
+  outline: 2px solid var(--color-clay-brown);
+  outline-offset: 2px;
+}
+
+/* ── Wordmark row: rotating badge + oversized brand name ── */
+.footer__wordmark-row {
+  display: flex;
+  align-items: center;
+  gap: 48px;
+  padding: 44px 0;
+  border-bottom: 1px solid rgba(184, 170, 154, 0.15);
+  overflow: hidden;
+}
+
+.footer__badge {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.footer__badge:focus-visible {
+  outline: 2px solid var(--color-clay-brown);
+  outline-offset: 4px;
+}
+
+.footer__badge-ring {
+  position: absolute;
+  inset: 0;
+  animation: badge-spin 14s linear infinite;
+}
+
+.footer__badge-arrow {
+  position: relative;
+  z-index: 1;
+  color: var(--color-paper-white);
+  transition: color var(--t-fast);
+}
+
+.footer__badge:hover .footer__badge-arrow {
+  color: var(--color-clay-brown);
+}
+
+@keyframes badge-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.footer__wordmark {
+  font-family: var(--font-heading);
+  font-size: clamp(72px, 10vw, 156px);
+  font-weight: 500;
+  line-height: 0.88;
+  letter-spacing: -4px;
+  color: var(--color-paper-white);
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* ── Bottom bar ── */
+.footer__bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  padding: 28px 0;
+  flex-wrap: wrap;
+}
+
+.footer__copy {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-warm-stone);
+}
+
+.footer__legal {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  /* From the cart/contact copies. On a narrow bottom bar the links otherwise
+     overflow rather than wrap. */
+  flex-wrap: wrap;
+}
+
+.footer__legal-link {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-warm-stone);
+  transition: color var(--t-fast);
+}
+
+.footer__legal-link:hover {
+  color: var(--color-clay-brown);
+}
+
+@media (max-width: 1024px) {
+  .footer__upper {
+    grid-template-columns: 1fr;
+    gap: 48px;
+  }
+
+  .footer__nav {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .footer__wordmark {
+    font-size: clamp(56px, 8vw, 96px);
+  }
+}
+
+@media (max-width: 640px) {
+  .footer__nav {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+
+  .footer__wordmark {
+    font-size: clamp(48px, 12vw, 72px);
+    letter-spacing: -2px;
+  }
+
+  .footer__wordmark-row {
+    gap: 28px;
+    padding: 36px 0;
+  }
+
+  .footer__bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .footer__nav {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The badge ring spins forever. That is exactly the kind of motion the OS
+   setting exists to stop; the source theme never wired it up. */
+@media (prefers-reduced-motion: reduce) {
+  .footer__badge-ring {
+    animation: none;
+  }
+}
+
+/* ── Footer link hit areas ─────────────────────────────────────────────
+   The links are 15px text in a 12px-gap column, giving a 19px-tall tap
+   target — well under the ~40px a thumb needs, and the footer is where a
+   phone user goes hunting for Delivery, Care or Contact.
+
+   Padding grows the target; the matching negative margin cancels it for
+   layout, so the spacing on screen is EXACTLY as before. Nothing moves. */
+.footer__link,
+.footer__legal-link {
+  display: inline-block;
+  padding: 10px 0;
+  margin: -10px 0;
+}

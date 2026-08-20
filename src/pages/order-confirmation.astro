@@ -1,0 +1,148 @@
+---
+/**
+ * /order-confirmation
+ *
+ * **THIS PAGE NEVER HAS SIDE EFFECTS.** It is a read-only receipt.
+ *
+ * A shopper can close the tab the instant Stripe redirects, and the payment is
+ * still complete. Anything that must happen after a successful payment —
+ * decrementing stock, emailing the customer, notifying a fulfilment system —
+ * belongs to the webhook in M10, which Stripe retries until it succeeds. If
+ * that work lived here, every abandoned tab would be an unfulfilled paid
+ * order, and every refresh would be a duplicate.
+ *
+ * If you are here to "just add a quick email send", add it to
+ * src/pages/api/webhooks/stripe.ts instead.
+ *
+ * M8 ships the Demo Mode half (`?demo=1`). M9 adds the `?session_id=` branch
+ * that reads the real session back from Stripe.
+ */
+import PageLayout from '@/layouts/PageLayout.astro';
+import '@/styles/pages/order-confirmation.css';
+
+export const prerender = false;
+
+const url = Astro.url;
+const isDemo = url.searchParams.get('demo') === '1';
+const sessionId = url.searchParams.get('session_id');
+
+// Reaching this page with neither marker means someone typed the URL.
+const hasReference = isDemo || Boolean(sessionId);
+---
+
+<PageLayout title="Order confirmed — Forme" description="Thank you for your order.">
+  <section class="oc">
+    <div class="container">
+      {
+        hasReference ? (
+          <div class="oc__inner">
+            <p class="oc__eyebrow">{isDemo ? 'Demo order' : 'Order confirmed'}</p>
+            <h1 class="oc__title">Thank you — your order is <em>on its way</em></h1>
+
+            {isDemo ? (
+              <p class="oc__lead">
+                This was a demo checkout: no payment was taken and no order exists. Configure Stripe keys in
+                <code>.env</code> to take real payments.
+              </p>
+            ) : (
+              <p class="oc__lead">
+                A confirmation email is on its way. Our team will be in touch to arrange a delivery window.
+              </p>
+            )}
+
+            {/* M9 fills this from the Stripe session. */}
+            <div class="oc__receipt" id="ocReceipt" hidden></div>
+
+            <div class="oc__actions">
+              <a class="btn btn--primary" href="/shop">Continue shopping</a>
+              <a class="btn btn--secondary" href="/journal">Read the journal</a>
+            </div>
+
+            <p class="oc__note">
+              Questions about this order? <a href="/contact" class="text-link">Get in touch</a>.
+            </p>
+          </div>
+        ) : (
+          <div class="oc__inner">
+            <p class="oc__eyebrow">Nothing to show</p>
+            <h1 class="oc__title">No order to confirm</h1>
+            <p class="oc__lead">
+              This page shows a receipt after checkout. It looks like you arrived here directly.
+            </p>
+            <div class="oc__actions">
+              <a class="btn btn--primary" href="/shop">Browse the collection</a>
+              <a class="btn btn--secondary" href="/cart">View your cart</a>
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+</PageLayout>
+
+<script>
+  // Clear the cart once the order is placed — client-side, because the cart
+  // only ever existed in this browser.
+  //
+  // The sessionStorage guard matters: without it, a shopper who lands here,
+  // starts a new cart in another tab, then refreshes this receipt would lose
+  // the new cart.
+  import { clearCart } from '@/lib/cart/cart-store';
+  import { formatMoney } from '@/lib/money';
+
+  const params = new URLSearchParams(window.location.search);
+  const sessionId = params.get('session_id');
+  const reference = sessionId ?? (params.get('demo') === '1' ? 'demo' : null);
+
+  if (reference) {
+    const key = `forme:cleared:${reference}`;
+    if (!sessionStorage.getItem(key)) {
+      sessionStorage.setItem(key, '1');
+      clearCart();
+    }
+  }
+
+  // Fetch the receipt. Read-only: this call fulfils nothing, and the page is
+  // fully usable if it fails — the payment already succeeded either way.
+  if (sessionId) {
+    void (async () => {
+      const receipt = document.getElementById('ocReceipt');
+      if (!receipt) return;
+
+      try {
+        const response = await fetch(`/api/checkout/status?session_id=${encodeURIComponent(sessionId)}`);
+        if (!response.ok) return;
+        const data = (await response.json()) as {
+          paid: boolean;
+          email: string | null;
+          amountTotal: number | null;
+          lines: Array<{ name: string | null; quantity: number | null; amount: number | null }>;
+        };
+
+        const rows = data.lines
+          .map(
+            (line) =>
+              `<div class="oc__row"><span>${line.name ?? ''}${line.quantity && line.quantity > 1 ? ` × ${line.quantity}` : ''}</span><span>${line.amount === null ? '' : formatMoney(line.amount)}</span></div>`,
+          )
+          .join('');
+
+        receipt.innerHTML = `
+          ${data.email ? `<p class="oc__row oc__row--muted"><span>Confirmation sent to</span><span>${data.email}</span></p>` : ''}
+          ${rows}
+          ${data.amountTotal === null ? '' : `<div class="oc__row oc__row--total"><span>Total paid</span><span>${formatMoney(data.amountTotal)}</span></div>`}
+        `;
+        receipt.hidden = false;
+
+        // A session that was never paid should not read as a confirmation.
+        if (!data.paid) {
+          const title = document.querySelector('.oc__title');
+          const lead = document.querySelector('.oc__lead');
+          if (title) title.textContent = 'This order was not completed';
+          if (lead) lead.textContent = 'No payment was taken. Your cart is still available if you would like to try again.';
+        }
+      } catch {
+        /* Receipt detail is a nicety; the confirmation above stands without it. */
+      }
+    })();
+  }
+</script>

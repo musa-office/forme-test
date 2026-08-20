@@ -1,0 +1,77 @@
+Forme — Astro Furniture Commerce Theme
+Copyright (c) 2026 Aslam Hasib / HasThemes. All rights reserved.
+
+IMPORTANT
+---------
+This file states the terms under which the theme is sold direct. If you bought
+Forme through a marketplace, THAT MARKETPLACE'S LICENCE GOVERNS your use, and it
+replaces everything below wherever the two disagree.
+
+
+1. GRANT
+
+You are granted a non-exclusive, non-transferable licence to use this theme to
+build one end product — a single website, for yourself or for one client.
+
+You may:
+
+  - Build and launch that end product, and charge your client for the work.
+  - Modify the code however you like. It is yours to shape.
+  - Keep using it indefinitely; this licence does not expire.
+
+Each additional end product needs an additional licence.
+
+
+2. RESTRICTIONS
+
+You may not:
+
+  - Resell, sublicense, or redistribute the theme itself, modified or not.
+  - Include it in another template, theme, starter kit, or product offered for
+    sale or for free.
+  - Publish the source in a public repository or on a file-sharing service.
+
+The distinction is between selling a *site built with* the theme (permitted)
+and selling or giving away *the theme* (not permitted).
+
+
+3. THIRD-PARTY COMPONENTS
+
+The theme bundles work owned by other people, under their own licences. It does
+not relicense any of it. See `/licenses` in the running site, or
+`src/data/licenses.ts`, for the full list — Astro, Stripe's SDKs, Tailwind CSS
+and the Astro adapters are MIT; TypeScript and Playwright are Apache-2.0;
+Cormorant Garamond is under the SIL Open Font License 1.1 and Satoshi under the
+Fontshare ITF Free Font Licence.
+
+
+4. PHOTOGRAPHY IS NOT INCLUDED
+
+The images under `src/assets/images/` are placeholder material — Unsplash
+photographs and stock renders — bundled so the theme demonstrates itself. They
+are NOT licensed to you as part of this purchase, and none of them depicts a
+product you sell.
+
+Replace them with your own photography before launching. The assignment lives
+entirely in the `images:` block of each file under `src/content/products/`;
+nothing else reads it.
+
+
+5. PAYMENTS
+
+Payment processing is performed by Stripe under your own agreement with Stripe,
+not under this licence. No card details pass through this theme.
+
+
+6. NO WARRANTY
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+You are responsible for your own shop: its prices, its tax handling, its legal
+pages, and the security of the credentials you configure.

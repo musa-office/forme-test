@@ -1,0 +1,133 @@
+---
+/**
+ * /licenses
+ *
+ * NEW IN THE PORT. Two audiences: the buyer working out what they are allowed
+ * to ship, and the licences this theme owes credit to.
+ *
+ * The photography section is the one that matters commercially, and it is
+ * stated plainly rather than buried — see docs/ASSETS.md.
+ */
+import PageLayout from '@/layouts/PageLayout.astro';
+import { RUNTIME_CREDITS, BUILD_CREDITS, FONT_CREDITS } from '@/data/licenses';
+import { SITE } from '@/config/site';
+import '@/styles/pages/docs-page.css';
+
+const SECTIONS = [
+  {
+    id: 'runtime',
+    title: 'Runtime dependencies',
+    note: 'Everything required to build and run the storefront. Two of these do the commerce work; there is no UI framework, state library or ORM.',
+    credits: RUNTIME_CREDITS,
+  },
+  {
+    id: 'build',
+    title: 'Development dependencies',
+    note: 'Used by the build and the checkers. None of it reaches a visitor’s browser.',
+    credits: BUILD_CREDITS,
+  },
+  {
+    id: 'fonts',
+    title: 'Typefaces',
+    note: 'Both are self-hosted, so the site makes no request to Google Fonts or Fontshare at runtime and builds offline.',
+    credits: FONT_CREDITS,
+  },
+];
+---
+
+<PageLayout
+  title="Licenses — Forme"
+  description="What you may do with this theme, and the third-party work it credits."
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Licenses' }]}
+>
+  <section class="doc">
+    <div class="container">
+      <div class="doc__inner">
+        <header class="doc__head reveal">
+          <p class="doc__eyebrow">Legal</p>
+          <h1 class="doc__title">Licenses and <em>credits</em></h1>
+          <p class="doc__lead">
+            What you may do with {SITE.name}, and the work it stands on. If you are about to launch a shop, read the
+            photography section first — it is the only part that can stop you.
+          </p>
+        </header>
+
+        <div class="doc__section reveal">
+          <h2 class="doc__section-title">The theme</h2>
+          <p class="doc__section-note">
+            The code is yours to use under the terms you purchased it on. In the usual arrangement that means one
+            licence per end product.
+          </p>
+
+          <div class="doc-perms">
+            <div class="doc-perms__col doc-perms__col--yes">
+              <p class="doc-perms__heading doc-perms__heading--yes">Ordinarily permitted</p>
+              <p class="doc-perms__item">Build and launch a shop, for yourself or for a client.</p>
+              <p class="doc-perms__item">Modify anything — the code is yours to shape.</p>
+              <p class="doc-perms__item">Charge for the site you build with it.</p>
+            </div>
+            <div class="doc-perms__col doc-perms__col--no">
+              <p class="doc-perms__heading doc-perms__heading--no">Ordinarily not permitted</p>
+              <p class="doc-perms__item">Reselling or redistributing the theme itself.</p>
+              <p class="doc-perms__item">Bundling it into another template for sale.</p>
+              <p class="doc-perms__item">Using one licence across several unrelated shops.</p>
+            </div>
+          </div>
+
+          <p class="doc__section-note doc__section-note--after">
+            Your marketplace’s licence is the authority, not this summary. Where they disagree, theirs wins.
+          </p>
+        </div>
+
+        <div class="doc-callout reveal">
+          <p class="doc-callout__title">The photography is not yours to ship</p>
+          <p class="doc-callout__text">
+            Eleven photographs come from <a href="https://unsplash.com">Unsplash</a> and the rest are placeholder
+            renders. The Unsplash Licence permits commercial use, but marketplaces often have their own rules about
+            bundling third-party photography, and none of these images shows a product you actually sell.
+          </p>
+          <p class="doc-callout__text">
+            Replace everything in <code>src/assets/images/</code> before launching. The assignment lives entirely in the
+            <code>images:</code> block of each file under <code>src/content/products/</code> — nothing else reads it.
+          </p>
+        </div>
+
+        {
+          SECTIONS.map((section) => (
+            <div class="doc__section reveal" id={section.id}>
+              <h2 class="doc__section-title">{section.title}</h2>
+              <p class="doc__section-note">{section.note}</p>
+
+              <div class="doc-list">
+                {section.credits.map((credit) => (
+                  <div class="doc-row">
+                    <p class="doc-row__name">
+                      {credit.href ? (
+                        <a href={credit.href} rel="noopener noreferrer" target="_blank">
+                          {credit.name}
+                        </a>
+                      ) : (
+                        credit.name
+                      )}
+                    </p>
+                    <span class="doc-row__badge">{credit.license}</span>
+                    {credit.note && <p class="doc-row__note">{credit.note}</p>}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))
+        }
+
+        <div class="doc__section reveal">
+          <h2 class="doc__section-title">Payments</h2>
+          <p class="doc__section-note">
+            Payments are processed by <a href="https://stripe.com" rel="noopener noreferrer" target="_blank">Stripe</a>
+            under your own agreement with them, not under this licence. Card details are entered in Stripe’s iframe on
+            Stripe’s domain and never reach this site — do not add card fields back.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</PageLayout>

@@ -1,0 +1,81 @@
+---
+/**
+ * Every full-screen panel the header can open, plus the shared backdrop.
+ *
+ * In the source these lived only on the homepage and about pages. Rendering
+ * them from one component means the cart drawer, search band and mobile nav
+ * work on all pages — the header buttons on the other five were inert.
+ *
+ * The account dropdown is NOT here: it is absolutely positioned against its
+ * trigger, so it renders inside <Header>. Quick view and the compare bar
+ * arrive with M7.
+ *
+ * Placed last in the page so the panels stack above content without needing
+ * to out-bid anything on z-index.
+ */
+import MobileNav from '@/components/layout/MobileNav.astro';
+import SearchPanel from '@/components/layout/SearchPanel.astro';
+import CartDrawer from '@/components/cart/CartDrawer.astro';
+import QuickView from '@/components/cart/QuickView.astro';
+import CompareBar from '@/components/cart/CompareBar.astro';
+import '@/styles/components/edi-panels.css';
+
+interface Props {
+  /** Passed through to <MobileNav> so it matches the header's active item. */
+  activeNav?: string;
+}
+
+const { activeNav } = Astro.props;
+---
+
+<div class="edi-backdrop" id="ediBackdrop"></div>
+
+<SearchPanel />
+<CartDrawer />
+<QuickView />
+<MobileNav activeNav={activeNav} />
+<CompareBar />
+
+<script>
+  import { registerOverlay } from '@/lib/behaviors/overlay';
+  import { initQuickViewAndCompare } from '@/lib/cart/quick-view';
+
+  // One registration per panel. The controller handles focus trapping, Escape,
+  // scroll lock, backdrop clicks and restoring focus — none of which the
+  // source theme's per-panel IIFEs did.
+  registerOverlay({
+    panel: 'ediSearch',
+    trigger: 'ediSearchTrigger',
+    openClass: 'edi-search--open',
+    closeButton: 'ediSearchClose',
+    initialFocus: '#ediSearchInput',
+  });
+
+  registerOverlay({
+    panel: 'ediCart',
+    trigger: 'ediCartTrigger',
+    openClass: 'edi-cart--open',
+    closeButton: 'ediCartClose',
+  });
+
+  registerOverlay({
+    panel: 'ediMobileNav',
+    trigger: 'ediMenuTrigger',
+    openClass: 'edi-mobile-nav--open',
+    closeButton: 'ediMobileNavClose',
+  });
+
+  // The account dropdown is a popover rather than a modal — it sits under its
+  // trigger and dims nothing, so it opts out of the backdrop.
+  registerOverlay({
+    panel: 'ediAccountDrop',
+    trigger: 'ediAccountTrigger',
+    openClass: 'edi-account-drop--open',
+    backdrop: false,
+    initialFocus: '#ediEmail',
+  });
+
+  // Quick view registers its own overlay (it needs a proxy trigger, since it
+  // is opened from any card rather than one fixed button).
+  initQuickViewAndCompare();
+</script>

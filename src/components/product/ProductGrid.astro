@@ -1,0 +1,49 @@
+---
+/**
+ * A grid of product cards, plus the empty state.
+ *
+ * Shared by /shop, /categories/[slug] and /collections/[slug] — the same grid
+ * with a different heading above it. The source had no empty state at all,
+ * because nothing ever filtered; a combination that matched nothing would just
+ * have left a blank page.
+ */
+import type { ThemeProduct } from '@/lib/catalog/types';
+import ProductCard from '@/components/product/ProductCard.astro';
+
+interface Props {
+  products: ThemeProduct[];
+  /** Cards above the fold load eagerly. */
+  eagerCount?: number;
+  sizes?: string;
+  /** Only the shop page filters, so only it needs the clear-filters action. */
+  showClearAction?: boolean;
+  id?: string;
+}
+
+const {
+  products,
+  eagerCount = 4,
+  sizes = '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw',
+  showClearAction = false,
+  id = 'shopGrid',
+} = Astro.props;
+---
+
+<div class="shop-grid" id={id}>
+  {
+    products.map((product, i) => (
+      <ProductCard
+        product={product}
+        loading={i < eagerCount ? 'eager' : 'lazy'}
+        sizes={sizes}
+        class={['reveal', i % 4 > 0 && `reveal--d${i % 4}`].filter(Boolean).join(' ')}
+      />
+    ))
+  }
+
+  <div class="shop-empty" id="shopEmpty" hidden>
+    <p class="shop-empty__title">Nothing matches that combination</p>
+    <p class="shop-empty__text">Try widening the price range, or clearing a filter or two.</p>
+    {showClearAction && <button class="btn btn--secondary" type="button" id="shopClearEmpty">Clear all filters</button>}
+  </div>
+</div>

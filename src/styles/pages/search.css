@@ -1,0 +1,188 @@
+/* ============================================================
+   SEARCH  (search-page-*)
+   ============================================================
+   Imported by src/pages/search.astro, alongside shop.css — the results reuse
+   the shop's product grid, so only the page's own furniture is here.
+
+   NEW IN THE PORT. The source had a search field in the header that pointed at
+   a page it never shipped.
+   ============================================================ */
+
+.search-page {
+  padding: 72px 0 var(--section-py);
+}
+
+.search-page__inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--container-px);
+}
+
+.search-page__head {
+  max-width: 720px;
+  margin-bottom: 48px;
+}
+
+.search-page__eyebrow {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--color-clay-brown);
+  margin-bottom: 16px;
+}
+
+.search-page__title {
+  font-family: var(--font-heading);
+  font-size: clamp(40px, 5.5vw, 62px);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -1.4px;
+  color: var(--color-ink-black);
+}
+
+.search-page__title em {
+  font-style: italic;
+  color: var(--color-clay-brown);
+}
+
+/* ── The field ─────────────────────────────────────────────────────────
+   Deliberately large. This is the page's one control, and the whole reason a
+   visitor is here. */
+.search-page__form {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 32px;
+  padding: 4px 0 14px;
+  border-bottom: 1.5px solid var(--color-ink-black);
+  color: var(--color-warm-stone);
+}
+
+.search-page__form:focus-within {
+  border-bottom-color: var(--color-clay-brown);
+  color: var(--color-clay-brown);
+}
+
+.search-page__input {
+  flex: 1;
+  /* Flex children floor at their content width; without this a long
+     placeholder stops the field shrinking on a phone. */
+  min-width: 0;
+  border: none;
+  background: transparent;
+  font-family: var(--font-heading);
+  font-size: clamp(22px, 3.4vw, 30px);
+  font-weight: 500;
+  color: var(--color-ink-black);
+}
+
+.search-page__input:focus {
+  outline: none;
+}
+
+/* Chrome draws its own clear button on `type="search"`; it sits oddly against
+   a borderless field and duplicates simply selecting the text. */
+.search-page__input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.search-page__meta {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 18px;
+  min-height: 22px;
+}
+
+.search-page__count {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-ink-black);
+}
+
+.search-page__term {
+  font-size: 14px;
+  color: var(--color-warm-stone);
+}
+
+.search-page__term:not(:empty)::before {
+  content: 'for “';
+}
+
+.search-page__term:not(:empty)::after {
+  content: '”';
+}
+
+.search-page__prompt {
+  margin-bottom: 32px;
+  font-size: 16px;
+  color: var(--color-olive-gray);
+}
+
+/* ── Nothing found ─────────────────────────────────────────────────────
+   A dead end is where a shopper leaves, so this offers somewhere to go
+   rather than only reporting the miss. */
+.search-page__empty {
+  padding: 48px 0 64px;
+  max-width: 620px;
+}
+
+.search-page__empty-title {
+  font-family: var(--font-heading);
+  font-size: 32px;
+  font-weight: 500;
+  margin-bottom: 12px;
+}
+
+.search-page__empty-text {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--color-olive-gray);
+  margin-bottom: 28px;
+}
+
+.search-page__suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.search-page__suggestion {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1px solid var(--color-warm-stone);
+  border-radius: 100px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-ink-black);
+  transition:
+    border-color var(--t-fast),
+    background var(--t-fast);
+}
+
+.search-page__suggestion:hover {
+  border-color: var(--color-ink-black);
+  background: var(--color-soft-sand);
+}
+
+.search-page__suggestion span {
+  color: var(--color-warm-stone);
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .search-page {
+    padding: 48px 0 var(--section-py);
+  }
+
+  .search-page__head {
+    margin-bottom: 32px;
+  }
+}

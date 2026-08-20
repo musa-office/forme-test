@@ -1,0 +1,51 @@
+---
+/**
+ * Journal article card.
+ *
+ * Shared by /journal and the homepage's S10 section (M6), which is why it is a
+ * component rather than page CSS — the source duplicated this markup and had
+ * no journal page for it to link to.
+ *
+ * The whole card is the link. The source wrapped only the title, leaving the
+ * image and excerpt unclickable while still styling `:hover` states on them.
+ */
+import type { CollectionEntry } from 'astro:content';
+import Img from '@/components/ui/Img.astro';
+import '@/styles/components/article-card.css';
+
+interface Props {
+  post: CollectionEntry<'journal'>;
+  /** Applied to the card, e.g. reveal delays. */
+  class?: string;
+  /** First card on a page can load eagerly. */
+  loading?: 'lazy' | 'eager';
+}
+
+const { post, class: className, loading = 'lazy' } = Astro.props;
+const { title, category, date, excerpt, image, imageAlt } = post.data;
+
+const formattedDate = date.toLocaleDateString('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+---
+
+<a href={`/journal/${post.id}`} class:list={['article-card', className]}>
+  <div class="article-card__img-wrap">
+    <Img
+      filename={image}
+      alt={imageAlt}
+      loading={loading}
+      widths={[380, 760]}
+      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+    />
+  </div>
+  <div class="article-card__meta">
+    <span class="article-card__cat">{category}</span>
+    <span class="article-card__dot" aria-hidden="true"></span>
+    <time class="article-card__date" datetime={date.toISOString().slice(0, 10)}>{formattedDate}</time>
+  </div>
+  <h3 class="article-card__title">{title}</h3>
+  <p class="article-card__excerpt">{excerpt}</p>
+</a>

@@ -1,0 +1,62 @@
+---
+/**
+ * Quick view panel.
+ *
+ * The source styled `.edi-qv` fully — 23 rules, a two-column card with a
+ * backdrop — but never opened it: the eye icon on every card was inert. The
+ * panel is a shell here, filled from /catalog.json when a card's quick-view
+ * button is pressed, so it costs nothing on pages where it is never used.
+ *
+ * THE STRUCTURE IS NOT OPTIONAL. The stylesheet lays this out as
+ *
+ *     .edi-qv                     fixed, centred
+ *       .edi-qv__backdrop
+ *       .edi-qv__panel            grid: 1fr 1fr — the card itself
+ *         .edi-qv__img-side
+ *         .edi-qv__info-side
+ *
+ * A first version of this component dropped `__panel` and renamed the two
+ * columns, so the children sat directly in the centred flex container: the
+ * image floated loose over the page and the text landed on top of the grid
+ * behind it. If this markup is simplified, the layout goes with it.
+ */
+import Icon from '@/components/ui/Icon.astro';
+---
+
+<div class="edi-qv" id="ediQuickView" role="dialog" aria-modal="true" aria-labelledby="ediQvName" aria-hidden="true">
+  <div class="edi-qv__backdrop" id="ediQvBackdrop" data-overlay-dismiss></div>
+
+  <div class="edi-qv__panel">
+    <button class="edi-qv__close" type="button" id="ediQvClose" aria-label="Close quick view">
+      <Icon name="close" size={18} />
+    </button>
+
+    <div class="edi-qv__img-side">
+      <img id="ediQvImage" src="" alt="" />
+    </div>
+
+    <div class="edi-qv__info-side">
+      <p class="edi-qv__cat" id="ediQvCategory"></p>
+      <h2 class="edi-qv__name" id="ediQvName"></h2>
+
+      <div class="edi-qv__prices">
+        <span class="edi-qv__price" id="ediQvPrice"></span>
+        <span class="edi-qv__price-was" id="ediQvWas"></span>
+      </div>
+
+      {/* Option groups, rendered from the catalog when the panel opens. The
+          source's quick view had no options at all, so a shopper could only
+          add whichever variant happened to be first. */}
+      <div class="edi-qv__options" id="ediQvOptions"></div>
+
+      <hr class="edi-qv__sep" />
+
+      {/* Filled with the product's own tagline. The source hard-coded one
+          paragraph of filler here and showed it for every product. */}
+      <p class="edi-qv__desc" id="ediQvDesc"></p>
+
+      <button class="edi-qv__atc" type="button" id="ediQvAdd">Add to Cart</button>
+      <a class="edi-qv__view-link" href="#" id="ediQvLink">View Full Details</a>
+    </div>
+  </div>
+</div>

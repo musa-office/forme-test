@@ -1,0 +1,30 @@
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+
+/* Identical in all seven source files. Used 26 times in the markup. */
+.container {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--container-px);
+}
+
+/* Defined in four files, used 18 times. */
+.section {
+  padding: var(--section-py) 0;
+}
+
+/* Homepage-only in the source; used once (the about page's closing section). */
+.section--border {
+  border-top: 1px solid var(--color-warm-stone);
+}
+
+/* ── Deliberately not ported ───────────────────────────────────────────
+   `.section--sand` and `.section--dark` were defined in four of the seven
+   source files and used ZERO times in any markup — dead rules left behind by
+   copy-paste. `.section--sand` had drifted to four different values across
+   those four files (#efefef, #f6f6f6, #f6f0e8 and var(--color-soft-sand)),
+   which is exactly why nothing should be revived from it by guesswork.
+
+   If a tinted section is needed later, add it here as one token-driven rule
+   rather than restoring the drift. */

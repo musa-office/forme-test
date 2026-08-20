@@ -1,0 +1,248 @@
+---
+/**
+ * /cart — ported from frome-cart.html.
+ *
+ * Prerendered as an empty shell and filled from the cart store on the client.
+ * Server-rendering line items would bake one visitor's cart into the CDN copy
+ * every other visitor receives — the same reason the header badge ships empty.
+ *
+ * The source hard-coded three rows here and priced them from a `PRICES` map
+ * that only this page knew about.
+ */
+import PageLayout from '@/layouts/PageLayout.astro';
+import Icon from '@/components/ui/Icon.astro';
+import ProductCard from '@/components/product/ProductCard.astro';
+import { byCollection } from '@/data/products';
+import { COMMERCE } from '@/config/commerce';
+import { formatMoney } from '@/lib/money';
+import '@/styles/pages/cart.css';
+
+const recommended = (await byCollection('editors-picks')).slice(0, 4);
+---
+
+<PageLayout
+  title="Your cart — Forme"
+  description="Review your selection before checkout."
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Cart' }]}
+>
+  <div class="cart-page" data-cart-state="loading">
+    <div class="cart-header">
+      <div class="cart-header__inner reveal">
+        <div class="cart-header__left">
+          <p class="cart-header__eyebrow">Your Selection</p>
+          <h1 class="cart-header__title">Your <em>Cart</em></h1>
+          <div class="cart-header__rule"></div>
+          <p class="cart-header__desc">
+            Review your selection below before proceeding to a secure checkout.
+          </p>
+        </div>
+        <div class="cart-header__right" aria-hidden="true">
+          <span class="cart-header__ghost-num" id="cartGhostNum">0</span>
+          <div class="cart-header__meta">
+            <span class="cart-header__count-pill">
+              <span class="cart-header__count-dot"></span>
+              <span id="cart-header-count">0 Items</span>
+            </span>
+            <p class="cart-header__delivery-note" id="cartDeliveryNote">
+              Free delivery over {formatMoney(COMMERCE.freeDeliveryThreshold)}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {/* Empty state — the source had one but it was unreachable, since the
+        three rows were baked into the markup. */}
+    <div class="cart-empty" id="cartEmpty" hidden>
+      <p class="cart-empty__heading">Your cart is empty</p>
+      <p class="cart-empty__text">Nothing chosen yet. The edit is a good place to start.</p>
+      <a class="btn btn--primary" href="/shop">Browse the collection</a>
+    </div>
+
+    {/* `.cart-page__inner` is the two-column page layout (items | summary).
+        `.cart-cols` is something else entirely — the four-column header row
+        that sits INSIDE the items column and labels Image / Product /
+        Quantity / Price. Using the latter as the page wrapper put every
+        cart item inside its 104px "Image" column, which is what collapsed
+        the layout. */}
+    <div class="cart-page__inner" id="cartBody" hidden>
+      <div class="cart-items">
+        <div class="cart-cols" aria-hidden="true">
+          <span class="cart-cols__label cart-cols__label--img">Image</span>
+          <span class="cart-cols__label cart-cols__label--product">Product</span>
+          <span class="cart-cols__label cart-cols__label--qty">Quantity</span>
+          <span class="cart-cols__label cart-cols__label--price">Price</span>
+        </div>
+
+        <div class="cart-items__list" id="cartLines"></div>
+
+        <div class="cart-footer">
+          <a href="/shop" class="text-link text-link--icon">
+            <Icon name="arrow-left" size={16} />
+            Continue shopping
+          </a>
+          <button class="cart-footer__save-all" type="button" id="cartClear">Clear cart</button>
+        </div>
+
+        <div class="cart-options">
+          <p class="cart-options__label">Order options</p>
+
+          <div class="cart-options__item">
+            <button class="cart-options__trigger" type="button" aria-expanded="false" aria-controls="option-note">
+              <div class="cart-options__trigger-left">
+                <span class="cart-options__trigger-icon"><Icon name="edit" size={16} /></span>
+                <div class="cart-options__trigger-text">
+                  <p class="cart-options__trigger-name">Add an order note</p>
+                  <p class="cart-options__trigger-sub">Special instructions, access notes, or care requests</p>
+                </div>
+              </div>
+              <Icon name="chevron-right" size={16} />
+            </button>
+            <div class="cart-options__body" id="option-note" role="region">
+              <label class="sr-only" for="order-note-text">Order note</label>
+              <textarea
+                class="cart-options__textarea"
+                id="order-note-text"
+                maxlength="400"
+                placeholder="e.g. Please leave items with the concierge."></textarea>
+              <p class="cart-options__char"><span>0</span>/400</p>
+            </div>
+          </div>
+
+          <div class="cart-options__item">
+            <button class="cart-options__trigger" type="button" aria-expanded="false" aria-controls="option-gift">
+              <div class="cart-options__trigger-left">
+                <span class="cart-options__trigger-icon"><Icon name="gift" size={16} /></span>
+                <div class="cart-options__trigger-text">
+                  <p class="cart-options__trigger-name">Include a gift message</p>
+                  <p class="cart-options__trigger-sub">Printed on a Forme card and included with your delivery</p>
+                </div>
+              </div>
+              <Icon name="chevron-right" size={16} />
+            </button>
+            <div class="cart-options__body" id="option-gift" role="region">
+              <label class="sr-only" for="gift-msg-text">Gift message</label>
+              <textarea
+                class="cart-options__textarea"
+                id="gift-msg-text"
+                maxlength="280"
+                placeholder="e.g. For our new home — with love."></textarea>
+              <p class="cart-options__char"><span>0</span>/280</p>
+            </div>
+          </div>
+
+          <div class="gift-wrap">
+            <div class="gift-wrap__left">
+              <span class="gift-wrap__icon" aria-hidden="true"><Icon name="gift" size={15} /></span>
+              {/* `.gift-wrap__left` is a flex row, so the two lines need their
+                  own box or they sit beside the icon and each other. */}
+              <div>
+                <p class="gift-wrap__name">Gift wrapping</p>
+                <p class="gift-wrap__sub">Recycled tissue and a hand-tied ribbon</p>
+              </div>
+            </div>
+            <div class="gift-wrap__right">
+              <span class="gift-wrap__price">{formatMoney(COMMERCE.giftWrap)}</span>
+              {/* A <button>, not the source's `<div role="switch" tabindex="0">`.
+                  That markup promised a keyboard-operable control and did not
+                  deliver one: it took focus, but Space and Enter did nothing,
+                  because only a click handler was bound. A real button gets
+                  keyboard activation from the browser, so there is no custom
+                  key handling to get wrong. */}
+              <button
+                class="gift-wrap__switch"
+                id="gift-wrap-toggle"
+                type="button"
+                role="switch"
+                aria-checked="false"
+                aria-label="Add gift wrapping"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="order-summary" aria-labelledby="summary-heading">
+        <div class="os-section os-section--items">
+          <p class="os-label" id="summary-heading">Order Summary</p>
+          <div class="os-items" id="osItems"></div>
+        </div>
+
+        <div class="os-section">
+          <div class="os-rows">
+            <div class="os-row">
+              <span class="os-row__label" id="os-subtotal-label">Subtotal</span>
+              <span class="os-row__value" id="summary-subtotal">—</span>
+            </div>
+            <div class="os-row" id="os-discount-row" hidden>
+              <span class="os-row__label">Promotional code</span>
+              <span class="os-row__value" id="os-discount-val"></span>
+            </div>
+            <div class="os-row">
+              <span class="os-row__label">Delivery</span>
+              <span class="os-row__value" id="os-delivery-val">—</span>
+            </div>
+            <div class="os-row">
+              <span class="os-row__label">Estimated lead time</span>
+              <span class="os-row__value os-row__value--muted">4–6 weeks</span>
+            </div>
+            <div class="os-row" id="os-giftwrap-row" hidden>
+              <span class="os-row__label">Gift wrapping</span>
+              <span class="os-row__value" id="os-giftwrap-val"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="os-section">
+          <p class="os-label">Delivery method</p>
+          <div class="delivery-opts" role="radiogroup" aria-label="Delivery method">
+            <label class="delivery-opt is-selected" data-delivery-method="standard">
+              <input type="radio" name="delivery" value="standard" checked />
+              <div class="delivery-opt__body">
+                <p class="delivery-opt__name">Standard delivery</p>
+                <p class="delivery-opt__detail">White-glove assembly &amp; placement · 4–6 weeks</p>
+              </div>
+              <span class="delivery-opt__price">Free over {formatMoney(COMMERCE.freeDeliveryThreshold)}</span>
+            </label>
+            <label class="delivery-opt" data-delivery-method="express">
+              <input type="radio" name="delivery" value="express" />
+              <div class="delivery-opt__body">
+                <p class="delivery-opt__name">Express delivery</p>
+                <p class="delivery-opt__detail">Priority white-glove · 2–3 weeks</p>
+              </div>
+              <span class="delivery-opt__price">{formatMoney(COMMERCE.expressDelivery)}</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="os-section">
+          <div class="os-total-row">
+            <span class="os-total-label">Total</span>
+            <span class="os-total-price" id="summary-total">—</span>
+          </div>
+          <a class="btn btn--clay btn--full os-cta" href="/checkout" id="cartCheckoutBtn">Proceed to checkout</a>
+          <p class="os-vat">Taxes calculated at checkout.</p>
+        </div>
+      </aside>
+    </div>
+
+    {/* `__inner` is what centres this section and gives it the page gutter —
+        without it the grid ran to the viewport edge and sat out of line with
+        the cart above. */}
+    <section class="cart-recommend">
+      <div class="cart-recommend__inner">
+        <div class="cart-recommend__header">
+          <p class="cart-recommend__eyebrow">You may also like</p>
+          <h2 class="cart-recommend__heading">Complete the look</h2>
+        </div>
+        <div class="cart-recommend__grid">
+          {recommended.map((product) => <ProductCard product={product} sizes="(max-width: 900px) 50vw, 25vw" />)}
+        </div>
+      </div>
+    </section>
+  </div>
+</PageLayout>
+
+<script>
+  import { initCartPage } from '@/lib/cart/cart-page';
+  initCartPage();
+</script>

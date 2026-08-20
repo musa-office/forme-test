@@ -1,0 +1,265 @@
+---
+/**
+ * /account — the signed-in home, and the sign-in page when signed out.
+ *
+ * One route for both states rather than a separate /login: the header's
+ * account button has one destination, and a shopper who is already signed in
+ * should not land on a form asking them to sign in again.
+ *
+ * Server-rendered (`prerender = false`) because it depends on a cookie.
+ */
+import PageLayout from '@/layouts/PageLayout.astro';
+import { accountsEnabled, getSession } from '@/lib/account/session';
+import { getOrderStore, orderStoreMode } from '@/lib/orders/store';
+import { ordersFromStripe } from '@/lib/orders/from-stripe';
+import { isDemoMode } from '@/lib/stripe/config';
+import { formatMoney } from '@/lib/money';
+import '@/styles/pages/account.css';
+
+export const prerender = false;
+
+const enabled = accountsEnabled();
+const session = await getSession(Astro.cookies);
+
+/**
+ * Order history.
+ *
+ * With a local store (`memory`, `kv`) the webhook has been recording orders,
+ * so read them from there — one lookup, no API call.
+ *
+ * With the default `none`, read them from Stripe instead. "Stripe is the
+ * system of record" has to mean the history is still visible; the first real
+ * test of this page showed a paid customer an empty account, which is the
+ * worst possible answer.
+ */
+let orders: Awaited<ReturnType<ReturnType<typeof getOrderStore>['listByEmail']>> = [];
+let orderLookupFailed = false;
+
+if (session) {
+  try {
+    orders =
+      orderStoreMode === 'none'
+        ? await ordersFromStripe(session.email, 10)
+        : await getOrderStore().listByEmail(session.email, 10);
+  } catch (error) {
+    // A Stripe outage must not take the account page down with it.
+    console.error('[account] Could not load order history:', error);
+    orderLookupFailed = true;
+  }
+}
+
+const portalAvailable = !isDemoMode();
+---
+
+<PageLayout
+  title={session ? 'Your account — Forme' : 'Sign in — Forme'}
+  description="Your orders, details and preferences."
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Account' }]}
+>
+  <section class="acct">
+    <div class="container">
+      {
+        !enabled ? (
+          <div class="acct__inner">
+            <p class="acct__eyebrow">Accounts</p>
+            <h1 class="acct__title">Accounts are switched off</h1>
+            <p class="acct__lead">
+              This site is running without customer accounts. Orders are still confirmed by email, and the shop
+              works exactly as it does with them.
+            </p>
+            <p class="acct__note">
+              To enable them, set <code>ACCOUNT_TOKEN_SECRET</code> and <code>ACCOUNT_MODE=on</code>. See
+              <code>docs/ACCOUNTS.md</code>.
+            </p>
+            <div class="acct__actions">
+              <a class="btn btn--primary" href="/shop">Browse the collection</a>
+            </div>
+          </div>
+        ) : session ? (
+          <div class="acct__inner">
+            <p class="acct__eyebrow">Your account</p>
+            <h1 class="acct__title">Welcome back</h1>
+            <p class="acct__lead">
+              Signed in as <strong>{session.email}</strong>
+            </p>
+
+            <div class="acct__panels">
+              <section class="acct__panel">
+                <h2 class="acct__panel-title">Orders</h2>
+                {orders.length > 0 ? (
+                  <ul class="acct__orders">
+                    {orders.map((order) => (
+                      <li>
+                        {/* The whole row is the link, so the target is as big
+                            as it looks — a reference number alone is a poor
+                            hit area on a phone. */}
+                        <a class="acct__order" href={`/account/orders/${order.id}`}>
+                          <div>
+                            <p class="acct__order-ref">{order.reference}</p>
+                            <p class="acct__order-meta">
+                              {new Date(order.createdAt).toLocaleDateString('en-GB', {
+                                day: 'numeric',
+                                month: 'long',
+                                year: 'numeric',
+                              })}{' '}
+                              · {order.lines.length} {order.lines.length === 1 ? 'piece' : 'pieces'} ·{' '}
+                              {order.status}
+                            </p>
+                          </div>
+                          <p class="acct__order-total">{formatMoney(order.total)}</p>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                ) : orderLookupFailed ? (
+                  <p class="acct__empty">
+                    Your order history could not be loaded just now. It is safe — try again in a moment, or open
+                    the billing portal below.
+                  </p>
+                ) : (
+                  <p class="acct__empty">No orders yet.</p>
+                )}
+              </section>
+
+              <section class="acct__panel">
+                <h2 class="acct__panel-title">Billing &amp; details</h2>
+                <p class="acct__panel-text">
+                  Invoices, receipts, saved payment methods and billing addresses are managed by Stripe — the same
+                  place your payment was taken.
+                </p>
+                {portalAvailable ? (
+                  <>
+                    <button class="btn btn--primary" type="button" id="acctPortal">Open billing portal</button>
+                    <p class="acct__error" id="acctPortalError" role="alert" />
+                  </>
+                ) : (
+                  <p class="acct__empty">
+                    Stripe is not configured on this site, so the billing portal is unavailable.
+                  </p>
+                )}
+              </section>
+            </div>
+
+            <form class="acct__signout" method="post" action="/api/account/logout">
+              <button class="text-link" type="submit">Sign out</button>
+            </form>
+          </div>
+        ) : (
+          <div class="acct__inner acct__inner--narrow">
+            <p class="acct__eyebrow">Account</p>
+            <h1 class="acct__title">Sign in</h1>
+            <p class="acct__lead">
+              No password. Enter your email and we will send a link that signs you in — it expires in 15 minutes.
+            </p>
+
+            <form class="acct__form" id="acctForm" novalidate>
+              <div class="acct__field">
+                <label class="acct__label" for="acct-email">Email address</label>
+                <input
+                  class="acct__input"
+                  type="email"
+                  id="acct-email"
+                  name="email"
+                  autocomplete="email"
+                  placeholder="you@example.com"
+                  required
+                />
+              </div>
+              <button class="btn btn--primary btn--full" type="submit">Email me a sign-in link</button>
+            </form>
+
+            <div class="acct__sent" id="acctSent" role="status" hidden>
+              <p class="acct__sent-title">Check your inbox</p>
+              <p class="acct__sent-text">
+                If that address can receive mail, a sign-in link is on its way. It expires in 15 minutes.
+              </p>
+              {/* Only ever filled when no mail provider is configured. */}
+              <p class="acct__dev" id="acctDev" hidden></p>
+            </div>
+
+            <p class="acct__error" id="acctError" role="alert"></p>
+
+            <p class="acct__note">
+              Signing in is only needed to look up past orders. You can buy without an account.
+            </p>
+          </div>
+        )
+      }
+    </div>
+  </section>
+</PageLayout>
+
+<script>
+  // Sign-in request.
+  const form = document.getElementById('acctForm') as HTMLFormElement | null;
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+
+    const button = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+    const email = (document.getElementById('acct-email') as HTMLInputElement).value;
+    const errorEl = document.getElementById('acctError');
+    const sentEl = document.getElementById('acctSent');
+    if (errorEl) errorEl.textContent = '';
+
+    button.disabled = true;
+    button.textContent = 'Sending…';
+
+    try {
+      const response = await fetch('/api/account/request-link', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const data = (await response.json()) as { sent?: boolean; devLink?: string; error?: string };
+
+      if (!response.ok) {
+        if (errorEl) errorEl.textContent = data.error ?? 'Something went wrong. Please try again.';
+        return;
+      }
+
+      form.hidden = true;
+      if (sentEl) sentEl.hidden = false;
+
+      // Development affordance: with no mail provider the server returns the
+      // link so the flow can be completed locally.
+      if (data.devLink) {
+        const dev = document.getElementById('acctDev');
+        if (dev) {
+          dev.hidden = false;
+          dev.innerHTML = `No email provider is configured, so the link is shown here: <a href="${data.devLink}">Sign in</a>`;
+        }
+      }
+    } catch {
+      if (errorEl) errorEl.textContent = 'Could not reach the server. Please try again.';
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Email me a sign-in link';
+    }
+  });
+
+  // Billing portal.
+  document.getElementById('acctPortal')?.addEventListener('click', async (event) => {
+    const button = event.currentTarget as HTMLButtonElement;
+    const errorEl = document.getElementById('acctPortalError');
+    if (errorEl) errorEl.textContent = '';
+    button.disabled = true;
+
+    try {
+      const response = await fetch('/api/account/portal', { method: 'POST' });
+      const data = (await response.json()) as { url?: string; error?: string };
+      if (response.ok && data.url) {
+        window.location.href = data.url;
+        return;
+      }
+      if (errorEl) errorEl.textContent = data.error ?? 'The billing portal could not be opened.';
+    } catch {
+      if (errorEl) errorEl.textContent = 'Could not reach the server. Please try again.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>

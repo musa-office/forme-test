@@ -1,0 +1,50 @@
+---
+/**
+ * /journal — the index the source theme linked to from every page but never
+ * built. Posts live in src/content/journal as Markdown.
+ */
+import { getCollection } from 'astro:content';
+import PageLayout from '@/layouts/PageLayout.astro';
+import ArticleCard from '@/components/ArticleCard.astro';
+import '@/styles/pages/journal.css';
+
+// Drafts are excluded from the build, not just hidden — a drafted post should
+// not be reachable by guessing its URL.
+const posts = (await getCollection('journal', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+---
+
+<PageLayout
+  title="Journal — Forme"
+  description="Room studies, material notes and conversations with the makers behind the edit."
+  activeNav="Journal"
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Journal' }]}
+>
+  <section class="jr-hero">
+    <div class="container">
+      <p class="jr-hero__label reveal">The Journal</p>
+      <h1 class="jr-hero__title reveal reveal--d1">Notes on rooms, materials and the people who make them</h1>
+      <p class="jr-hero__lead reveal reveal--d2">
+        Room studies, material notes and conversations from the workshops behind the edit — written slowly, and
+        published when they are ready.
+      </p>
+    </div>
+  </section>
+
+  <section class="jr-index">
+    <div class="container">
+      <div class="journal__grid">
+        {
+          posts.map((post, i) => (
+            <ArticleCard
+              post={post}
+              loading={i === 0 ? 'eager' : 'lazy'}
+              class={['reveal', i % 3 > 0 && `reveal--d${i % 3}`].filter(Boolean).join(' ')}
+            />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</PageLayout>

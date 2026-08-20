@@ -1,0 +1,30 @@
+---
+/**
+ * Compare bar — the strip that rises from the bottom once products are marked
+ * for comparison.
+ *
+ * The source styled `.edi-compare-bar` (11 rules) and rendered it, but nothing
+ * ever added to it: the compare icon on every card was inert. It is driven by
+ * the compare store now, capped at four.
+ */
+import Icon from '@/components/ui/Icon.astro';
+---
+
+<div class="edi-compare-bar" id="ediCompareBar" role="region" aria-label="Compare products" hidden>
+  <p class="edi-compare-bar__label">
+    Comparing <span id="ediCompareCount">0</span> of 4
+  </p>
+  <div class="edi-compare-bar__items" id="ediCompareItems"></div>
+  <div class="edi-compare-bar__actions">
+    {/* The source's bar offered "Clear" and nothing else — it collected up to
+        four products and had nowhere to show them. This is the missing half. */}
+    <a class="edi-compare-bar__cmp-btn" href="/compare">
+      Compare
+      <Icon name="arrow-right" size={14} />
+    </a>
+    <button class="edi-compare-bar__clear-btn" type="button" id="ediCompareClear">
+      Clear
+      <Icon name="close" size={14} />
+    </button>
+  </div>
+</div>

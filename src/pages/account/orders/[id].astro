@@ -1,0 +1,168 @@
+---
+/**
+ * /account/orders/[id] — one order in full.
+ *
+ * Server-rendered and access-controlled: `getOrderForEmail` returns the order
+ * only when the signed-in session owns it. A missing order and someone else's
+ * order produce exactly the same page, because distinguishing them would
+ * confirm to a guesser that an id was real.
+ */
+import PageLayout from '@/layouts/PageLayout.astro';
+import Img from '@/components/ui/Img.astro';
+import { getSession, accountsEnabled } from '@/lib/account/session';
+import { getOrderForEmail } from '@/lib/orders/lookup';
+import { productBySlug } from '@/data/products';
+import { formatMoney } from '@/lib/money';
+import '@/styles/pages/account.css';
+
+export const prerender = false;
+
+const { id } = Astro.params;
+
+if (!accountsEnabled()) return Astro.redirect('/401?reason=disabled', 302);
+
+const session = await getSession(Astro.cookies);
+if (!session) return Astro.redirect('/401?reason=signin', 302);
+
+const order = id ? await getOrderForEmail(id, session.email) : null;
+
+// Join the lines against the catalog for thumbnails and product links. A slug
+// that has since left the catalog simply renders without an image rather than
+// breaking the receipt — an order is a historical record and must survive the
+// shop changing underneath it.
+const lines = order
+  ? await Promise.all(
+      order.lines.map(async (line) => ({
+        ...line,
+        product: line.slug ? await productBySlug(line.slug) : undefined,
+      })),
+    )
+  : [];
+
+const formattedDate = order
+  ? new Date(order.createdAt).toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    })
+  : '';
+---
+
+<PageLayout
+  title={order ? `Order ${order.reference} — Forme` : 'Order not found — Forme'}
+  description="Your order details."
+  breadcrumbs={[
+    { label: 'Home', href: '/' },
+    { label: 'Account', href: '/account' },
+    { label: order ? order.reference : 'Order' },
+  ]}
+>
+  <section class="acct">
+    <div class="container">
+      {
+        !order ? (
+          <div class="acct__inner acct__inner--narrow">
+            <p class="acct__eyebrow">Order</p>
+            <h1 class="acct__title">Order not found</h1>
+            <p class="acct__lead">
+              We could not find that order on your account. If you placed it with a different email address, sign
+              in with that one instead.
+            </p>
+            <div class="acct__actions">
+              <a class="btn btn--primary" href="/account">Back to your account</a>
+            </div>
+          </div>
+        ) : (
+          <div class="acct__inner">
+            <p class="acct__eyebrow">Order {order.reference}</p>
+            <h1 class="acct__title">
+              Placed <em>{formattedDate}</em>
+            </h1>
+
+            <div class="ord__status">
+              <span class:list={['ord__badge', `ord__badge--${order.status}`]}>{order.status}</span>
+              <span class="ord__status-note">
+                {order.status === 'paid'
+                  ? 'Payment received. We will be in touch to arrange delivery.'
+                  : order.status === 'refunded'
+                    ? 'This order has been refunded.'
+                    : order.status === 'cancelled'
+                      ? 'This order was cancelled and no payment was taken.'
+                      : 'In progress.'}
+              </span>
+            </div>
+
+            <div class="ord__lines">
+              {lines.map((line) => (
+                <div class="ord__line">
+                  <div class="ord__line-img">
+                    {line.product ? (
+                      <a href={`/products/${line.product.slug}`}>
+                        <Img
+                          filename={line.product.images[0].src}
+                          alt={line.product.images[0].alt}
+                          widths={[120, 240]}
+                          sizes="96px"
+                        />
+                      </a>
+                    ) : (
+                      <div class="ord__line-placeholder" aria-hidden="true" />
+                    )}
+                  </div>
+                  <div class="ord__line-body">
+                    <p class="ord__line-name">
+                      {line.product ? <a href={`/products/${line.product.slug}`}>{line.name}</a> : line.name}
+                    </p>
+                    <p class="ord__line-meta">
+                      Qty {line.quantity} · {formatMoney(line.unitPrice)} each
+                    </p>
+                  </div>
+                  <p class="ord__line-total">{formatMoney(line.lineTotal)}</p>
+                </div>
+              ))}
+            </div>
+
+            <div class="ord__totals">
+              <div class="ord__row">
+                <span>Subtotal</span>
+                <span>{formatMoney(order.subtotal)}</span>
+              </div>
+              <div class="ord__row">
+                <span>Delivery{order.deliveryMethod ? ` · ${order.deliveryMethod}` : ''}</span>
+                <span>{order.delivery === 0 ? 'Free' : formatMoney(order.delivery)}</span>
+              </div>
+              <div class="ord__row ord__row--total">
+                <span>Total paid</span>
+                <span>{formatMoney(order.total)}</span>
+              </div>
+            </div>
+
+            <div class="ord__meta">
+              <div class="ord__meta-block">
+                <p class="ord__meta-label">Delivered to</p>
+                <p class="ord__meta-value">
+                  {order.customerName && (
+                    <>
+                      {order.customerName}
+                      <br />
+                    </>
+                  )}
+                  {order.shippingAddress ?? 'No delivery address recorded.'}
+                </p>
+              </div>
+              <div class="ord__meta-block">
+                <p class="ord__meta-label">Confirmation sent to</p>
+                <p class="ord__meta-value">{order.email}</p>
+              </div>
+            </div>
+
+            <div class="acct__actions">
+              <a class="btn btn--secondary" href="/account">Back to your account</a>
+              <a class="btn btn--secondary" href="/contact">Ask about this order</a>
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+</PageLayout>

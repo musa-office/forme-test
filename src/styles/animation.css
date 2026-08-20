@@ -1,0 +1,57 @@
+/* ============================================================
+   REVEAL ANIMATION
+   ============================================================
+
+   Scroll-in transition driven by a single IntersectionObserver that adds
+   `.is-visible` (src/lib/behaviors/). Used 140 times — the most-used class in
+   the theme after .container, so its values matter more than any other rule
+   in this folder.
+
+   The source had drifted into three variants: 20px/0.55s (cart, contact),
+   24px/0.6s (product detail, shop) and 28px/0.6s (homepage, about); checkout
+   omitted it entirely while still shipping the markup. Consolidated on the
+   middle distance and the majority duration.
+   ============================================================ */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s ease;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Stagger for sibling elements. Two delay scales existed
+   (0.1/0.18/0.26s and 0.12/0.22/0.32s); the wider one is used by four of the
+   six files that define it, and reads better against the 0.6s transition. */
+.reveal--d1 {
+  transition-delay: 0.12s;
+}
+
+.reveal--d2 {
+  transition-delay: 0.22s;
+}
+
+.reveal--d3 {
+  transition-delay: 0.32s;
+}
+
+/* `.reveal--d4` existed on two pages and was never used in any markup — not
+   ported. Add a fourth step here if a section ever needs one. */
+
+/* Honour the OS "reduce motion" setting: show everything, animate nothing.
+   Page-specific keyframe opt-outs (the cart's `.order-summary`, the checkout's
+   `.co-sidebar`) live in those pages' own stylesheets, next to the animations
+   they disable. */
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

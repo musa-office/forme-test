@@ -1,0 +1,52 @@
+---
+/**
+ * The three-promise reassurance bar, on /shop and every product page.
+ *
+ * The source repeated this markup in both files with the delivery threshold
+ * typed out as "€2,000" in one and the wording drifting in the other. It reads
+ * the threshold from `COMMERCE` now, so it cannot disagree with what the cart
+ * actually charges.
+ */
+import Icon, { type IconName } from '@/components/ui/Icon.astro';
+import { TRUST_ITEMS } from '@/data/shop';
+import { COMMERCE } from '@/config/commerce';
+import { formatMoney } from '@/lib/money';
+import '@/styles/components/trust-bar.css';
+
+interface Props {
+  class?: string;
+  /**
+   * Defaults to the shop's three promises (delivery, returns, guarantee).
+   * The product page passes its own — craft rather than logistics — because
+   * they answer different questions at different moments.
+   */
+  items?: ReadonlyArray<{ icon: IconName; title: string; text: string }>;
+}
+
+const { class: className, items = TRUST_ITEMS } = Astro.props;
+const threshold = formatMoney(COMMERCE.freeDeliveryThreshold);
+const years = String(COMMERCE.guaranteeYears);
+const fill = (text: string) => text.replace(/{threshold}/g, threshold).replace(/{years}/g, years);
+---
+
+<div class:list={['trust-bar', className]} role="complementary" aria-label="Key benefits">
+  <div class="trust-bar__inner">
+    {
+      items.map((item, i) => (
+        <div class:list={['trust-item', 'reveal', i > 0 && `reveal--d${i}`]}>
+          {/* The icon and a single text block are the TWO children the
+              stylesheet's flex row expects. Rendering title and text as
+              siblings of the icon puts all three side by side and wraps the
+              heading down a narrow column. */}
+          <span class="trust-item__icon">
+            <Icon name={item.icon} size={24} />
+          </span>
+          <div class="trust-item__body">
+            <p class="trust-item__title">{fill(item.title)}</p>
+            <p class="trust-item__text">{fill(item.text)}</p>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</div>

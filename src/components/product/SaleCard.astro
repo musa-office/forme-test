@@ -1,0 +1,52 @@
+---
+/**
+ * Compact product card used inside the homepage's flash-sale panel.
+ *
+ * The source built these in JavaScript, concatenating HTML strings inside the
+ * slider's `buildCard()` — which is why the three hover icons existed there
+ * and on no other grid, and why the card's prices lived in a `SLIDES` array
+ * that disagreed with the shop. It is a component over catalog data now.
+ */
+import type { ThemeProduct } from '@/lib/catalog/types';
+import Img from '@/components/ui/Img.astro';
+import Icon from '@/components/ui/Icon.astro';
+import PriceRow from '@/components/product/PriceRow.astro';
+import Swatches from '@/components/product/Swatches.astro';
+
+interface Props {
+  product: ThemeProduct;
+}
+
+const { product } = Astro.props;
+const image = product.images[0];
+---
+
+<div class="sale-card" data-product-slug={product.slug}>
+  <div class="sale-card__img-wrap">
+    <a href={`/products/${product.slug}`} tabindex="-1" aria-hidden="true">
+      <Img filename={image.src} alt={image.alt} widths={[220, 440]} sizes="220px" />
+    </a>
+    {product.onSale && <span class="sale-card__badge">Sale</span>}
+
+    <div class="sale-card__actions" role="group" aria-label={`Actions for ${product.name}`}>
+      <button class="sale-card__atc-bar" type="button" data-add-to-cart={product.slug} disabled={!product.available}>
+        {product.available ? 'Add to Cart' : 'Sold out'}
+      </button>
+      <div class="sale-card__icon-stack">
+        <button class="sale-card__icon-pill" type="button" data-wishlist={product.slug} aria-label={`Save ${product.name} to wishlist`} aria-pressed="false">
+          <Icon name="heart" size={15} />
+        </button>
+        <button class="sale-card__icon-pill" type="button" data-quick-view={product.slug} aria-label={`Quick view: ${product.name}`}>
+          <Icon name="eye" size={15} />
+        </button>
+        <button class="sale-card__icon-pill" type="button" data-compare={product.slug} aria-label={`Compare ${product.name}`} aria-pressed="false">
+          <Icon name="compare" size={15} />
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <a href={`/products/${product.slug}`} class="sale-card__name">{product.name}</a>
+  <PriceRow product={product} class="sale-card__price-row" />
+  <Swatches product={product} max={3} />
+</div>

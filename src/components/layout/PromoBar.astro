@@ -1,0 +1,93 @@
+---
+/**
+ * Announcement bar above the header.
+ *
+ * The source ran three different messages across the seven pages with no way
+ * to change them but editing seven files. The default now comes from
+ * src/config/site.ts; a page can still override it per-instance.
+ *
+ * The prev/next arrows were present in six of the seven copies but never
+ * wired to anything — they are inert markup in the source. They become real
+ * here only when more than one message is supplied, and are omitted entirely
+ * otherwise rather than shipping decorative dead controls.
+ */
+import { PROMO } from '@/config/site';
+import Icon from '@/components/ui/Icon.astro';
+import '@/styles/components/promo-bar.css';
+
+interface Props {
+  message?: string;
+  linkLabel?: string;
+  href?: string;
+  /** Cycle through PROMO.messages instead of showing a single line. */
+  rotate?: boolean;
+}
+
+const { message, linkLabel, href, rotate = false } = Astro.props;
+
+const slides = rotate
+  ? PROMO.messages
+  : [
+      {
+        text: message ?? PROMO.message,
+        linkLabel: linkLabel ?? PROMO.linkLabel,
+        href: href ?? PROMO.href,
+      },
+    ];
+
+const showArrows = slides.length > 1;
+---
+
+<div class="promo-bar" data-promo-bar>
+  {
+    showArrows && (
+      <button class="promo-bar__arrow" type="button" data-promo-prev aria-label="Previous announcement">
+        <Icon name="arrow-left" size={16} />
+      </button>
+    )
+  }
+
+  {
+    slides.map((slide, i) => (
+      <p class="promo-bar__text" data-promo-slide hidden={i !== 0}>
+        {slide.text} &nbsp;·&nbsp;
+        <a href={slide.href} class="promo-bar__link">
+          {slide.linkLabel}
+        </a>
+      </p>
+    ))
+  }
+
+  {
+    showArrows && (
+      <button class="promo-bar__arrow" type="button" data-promo-next aria-label="Next announcement">
+        <Icon name="arrow-right" size={16} />
+      </button>
+    )
+  }
+</div>
+
+{
+  showArrows && (
+    <script>
+      // Rotator for the announcement bar. Only shipped when the page actually
+      // passes more than one message, so single-message pages send no JS.
+      (() => {
+        const bar = document.querySelector('[data-promo-bar]');
+        if (!bar) return;
+        const slides = Array.from(bar.querySelectorAll<HTMLElement>('[data-promo-slide]'));
+        if (slides.length < 2) return;
+
+        let i = 0;
+        const show = (next: number) => {
+          slides[i].hidden = true;
+          i = (next + slides.length) % slides.length;
+          slides[i].hidden = false;
+        };
+
+        bar.querySelector('[data-promo-prev]')?.addEventListener('click', () => show(i - 1));
+        bar.querySelector('[data-promo-next]')?.addEventListener('click', () => show(i + 1));
+      })();
+    </script>
+  )
+}

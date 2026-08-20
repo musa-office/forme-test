@@ -1,0 +1,294 @@
+---
+/**
+ * /checkout — ported from frome-checkout.html, with two deliberate departures.
+ *
+ * 1. THE CARD FIELDS ARE GONE.
+ *
+ *    The source collected the card number, expiry, CVC and cardholder name in
+ *    its own inputs (`#card-number`, `#card-expiry`, `#card-cvc`), and even
+ *    formatted the PAN as you typed. Shipping that would put the merchant's
+ *    own page in the path of cardholder data, which takes them out of PCI
+ *    SAQ-A — the short self-assessment most small shops rely on — and into
+ *    SAQ A-EP, with the scanning and evidence that implies.
+ *
+ *    Stripe renders those fields in an iframe served from stripe.com, so the
+ *    number never enters this document. The inputs are deleted rather than
+ *    hidden, and the three CSS rules that dressed them went with them.
+ *
+ * 2. THE STEPS ARE REORDERED: Delivery → Review → Payment.
+ *
+ *    The source ran Shipping → Payment → Review, which only makes sense when
+ *    you hold the card details yourself and can re-show them. Stripe's payment
+ *    step completes the purchase, so it has to be last.
+ *
+ * Prerendered as a shell; the cart fills it in. `/api/checkout/session` does
+ * the pricing, and works with no Stripe keys at all (Demo Mode).
+ */
+import PageLayout from '@/layouts/PageLayout.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { COMMERCE } from '@/config/commerce';
+import { formatMoney } from '@/lib/money';
+import '@/styles/pages/checkout.css';
+
+
+const STEPS = [
+  { n: '01', title: 'Delivery', sub: 'Where it goes' },
+  { n: '02', title: 'Review', sub: 'Check your order' },
+  { n: '03', title: 'Payment', sub: 'Secure payment' },
+];
+---
+
+<PageLayout
+  title="Checkout — Forme"
+  description="Complete your order."
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Cart', href: '/cart' }, { label: 'Checkout' }]}
+>
+  <div class="co-page">
+    <div class="co-page__inner">
+      <div class="co-empty" id="coEmpty" hidden>
+        <p class="co-empty__title">There is nothing to check out</p>
+        <p class="co-empty__text">Your cart is empty.</p>
+        <a class="btn btn--primary" href="/shop">Browse the collection</a>
+      </div>
+
+      <div id="coBody" hidden>
+        <div class="co-form">
+          <div class="co-heading">
+            <p class="co-heading__eyebrow">Secure checkout</p>
+            <h1 class="co-heading__title">Complete your <em>order</em></h1>
+          </div>
+
+          <nav class="stepper" aria-label="Checkout steps">
+            {
+              STEPS.map((step, i) => (
+                <div
+                  class:list={['stepper__item', i === 0 ? 'stepper__item--active' : 'stepper__item--upcoming']}
+                  id={`step-${i + 1}`}
+                  aria-current={i === 0 ? 'step' : undefined}
+                >
+                  <div class="stepper__meta">
+                    <span class="stepper__step-num">Step {step.n}</span>
+                    <span class="stepper__check" aria-hidden="true" />
+                  </div>
+                  <p class="stepper__title">{step.title}</p>
+                  <p class="stepper__sub">{step.sub}</p>
+                  <div class="stepper__bar" />
+                </div>
+              ))
+            }
+          </nav>
+
+          {/* ── Step 1: Delivery ───────────────────────────────────────── */}
+          <section class="co-panel is-active" id="panel-step-1" aria-labelledby="step1-title">
+            <div class="co-panel__head">
+              <span class="co-panel__num">01</span>
+              <h2 class="co-panel__title" id="step1-title">How it should arrive</h2>
+            </div>
+
+            {/* Address and email are NOT collected here.
+
+                Stripe's payment step collects them itself, and a Checkout
+                Session cannot be pre-filled with a shipping address — so
+                asking for it here meant the shopper typed it twice. Repeating
+                the same fields is one of the reliable ways to lose a checkout,
+                and Stripe validates addresses better than a plain form does.
+
+                What is left is the one decision that must happen BEFORE the
+                session is created, because it changes the amount. */}
+            <div class="co-section">
+              <p class="co-section__eyebrow">Delivery method</p>
+              <div class="co-methods" role="radiogroup" aria-label="Choose delivery method">
+                <label class="co-method is-selected" for="std-ship">
+                  <input class="co-method__radio" type="radio" id="std-ship" name="shipping" value="standard" checked />
+                  <div class="co-method__dot" aria-hidden="true"></div>
+                  <div class="co-method__body">
+                    <p class="co-method__name">Standard delivery</p>
+                    <p class="co-method__desc">White-glove assembly &amp; placement · 4–6 weeks</p>
+                  </div>
+                  <p class="co-method__price co-method__price--free">
+                    Free over {formatMoney(COMMERCE.freeDeliveryThreshold)}
+                  </p>
+                </label>
+                <label class="co-method" for="exp-ship">
+                  <input class="co-method__radio" type="radio" id="exp-ship" name="shipping" value="express" />
+                  <div class="co-method__dot" aria-hidden="true"></div>
+                  <div class="co-method__body">
+                    <p class="co-method__name">Express delivery</p>
+                    <p class="co-method__desc">Priority white-glove · 2–3 weeks</p>
+                  </div>
+                  <p class="co-method__price">{formatMoney(COMMERCE.expressDelivery)}</p>
+                </label>
+              </div>
+            </div>
+
+            <p class="co-note">
+              Your delivery address and email are entered on the payment step, in Stripe's secure form.
+            </p>
+
+            <div class="co-panel__footer">
+              <a href="/cart" class="co-back-btn">
+                <Icon name="arrow-left" size={16} />
+                Return to cart
+              </a>
+              <button class="btn btn--primary" type="button" data-next="2">
+                Review order
+                <Icon name="chevron-right" size={16} />
+              </button>
+            </div>
+          </section>
+
+          {/* ── Step 2: Review ─────────────────────────────────────────── */}
+          <section class="co-panel" id="panel-step-2" aria-labelledby="step2-title" hidden>
+            <div class="co-panel__head">
+              <span class="co-panel__num">02</span>
+              <h2 class="co-panel__title" id="step2-title">Review your order</h2>
+            </div>
+
+            <div class="co-review-grid">
+              <div class="co-review-card">
+                <div class="co-review-card__head">
+                  <p class="co-review-card__tag">Delivery</p>
+                  <button class="co-review-card__edit" type="button" data-prev="1">Edit</button>
+                </div>
+                <p class="co-review-card__name" id="reviewMethod">—</p>
+                <p class="co-review-card__line">
+                  White-glove: carried in, placed, assembled, packaging taken away.
+                </p>
+                <div class="co-review-card__divider"></div>
+                <p class="co-review-card__method">Address entered on the next step</p>
+              </div>
+              <div class="co-review-card">
+                <div class="co-review-card__head">
+                  <p class="co-review-card__tag">Payment</p>
+                </div>
+                <p class="co-review-card__name">Card, Apple&nbsp;Pay or Google&nbsp;Pay</p>
+                <p class="co-review-card__line">
+                  Entered securely on the next step. Your card details are handled by Stripe and never touch this
+                  site.
+                </p>
+                <div class="co-review-card__divider"></div>
+                <p class="co-review-card__method">Secured by Stripe · 3-D Secure supported</p>
+              </div>
+            </div>
+
+            <div class="co-review-items">
+              <div class="co-review-items__head">
+                <p class="co-review-items__label">Your order</p>
+                <p class="co-review-items__count" id="reviewCount">—</p>
+              </div>
+              <div id="reviewItems"></div>
+            </div>
+
+            <label class="co-check">
+              <input class="co-check__input" type="checkbox" id="terms-agree" />
+              <div class="co-check__box" aria-hidden="true"></div>
+              <span class="co-check__label">
+                I agree to the <a href="/terms" class="text-link">Terms of Use</a> and
+                <a href="/privacy" class="text-link">Privacy Policy</a>.
+              </span>
+            </label>
+
+            <div class="co-panel__footer">
+              <button class="co-back-btn" type="button" data-prev="1">
+                <Icon name="arrow-left" size={16} />
+                Back to delivery
+              </button>
+              <button class="btn btn--primary" type="button" data-next="3">
+                Continue to payment
+                <Icon name="chevron-right" size={16} />
+              </button>
+            </div>
+          </section>
+
+          {/* ── Step 3: Payment ────────────────────────────────────────── */}
+          <section class="co-panel" id="panel-step-3" aria-labelledby="step3-title" hidden>
+            <div class="co-panel__head">
+              <span class="co-panel__num">03</span>
+              <h2 class="co-panel__title" id="step3-title">Payment</h2>
+            </div>
+
+            {/* Shown when no Stripe keys are configured. */}
+            <div class="co-demo-notice" id="coDemoNotice" hidden>
+              <p class="co-demo-notice__title">Demo mode</p>
+              <p class="co-demo-notice__text">
+                No Stripe keys are configured, so no payment can be taken. Everything else on this page is real —
+                the order below was priced by the server from your cart. Add <code>STRIPE_SECRET_KEY</code> and
+                <code>PUBLIC_STRIPE_PUBLISHABLE_KEY</code> to <code>.env</code> to enable payment.
+              </p>
+            </div>
+
+            {/* Shown from the moment step three opens until Stripe's iframe
+                has painted. That gap is a server round-trip plus loading
+                js.stripe.com, so it is long enough to read as a broken page. */}
+            <div class="co-pay-loading" id="coPayLoading" role="status" hidden>
+              <p class="co-pay-loading__text">Securing your payment session…</p>
+              <div class="co-pay-loading__skeleton" aria-hidden="true">
+                <span class="co-pay-loading__bar co-pay-loading__bar--label"></span>
+                <span class="co-pay-loading__bar co-pay-loading__bar--field"></span>
+                <span class="co-pay-loading__bar co-pay-loading__bar--label"></span>
+                <span class="co-pay-loading__bar co-pay-loading__bar--field"></span>
+                <span class="co-pay-loading__bar co-pay-loading__bar--half"></span>
+                <span class="co-pay-loading__bar co-pay-loading__bar--half"></span>
+              </div>
+            </div>
+
+            {/* Stripe's iframe mounts here. There are no card inputs in this
+                document by design — see the note at the top of this file. */}
+            <div class="co-stripe-mount" id="stripe-checkout" hidden></div>
+
+            <div class="co-error" id="coError" role="alert"></div>
+
+            <div class="co-panel__footer">
+              <button class="co-back-btn" type="button" data-prev="2">
+                <Icon name="arrow-left" size={16} />
+                Back to review
+              </button>
+              <button class="btn btn--clay" type="button" id="coPlaceOrder" hidden>Place demo order</button>
+            </div>
+          </section>
+        </div>
+
+        {/* ── Sticky order sidebar ─────────────────────────────────────── */}
+        <aside class="co-sidebar" aria-labelledby="sb-heading">
+          <p class="co-sb-heading" id="sb-heading">Order summary</p>
+          <div id="sbItems"></div>
+
+          <div class="co-sb-rows">
+            <div class="co-sb-row">
+              <span class="co-sb-row__key" id="sb-count">—</span>
+              <span class="co-sb-row__val" id="sb-subtotal">—</span>
+            </div>
+            <div class="co-sb-row" id="sb-discount-row" hidden>
+              <span class="co-sb-row__key">Promotional code</span>
+              <span class="co-sb-row__val" id="sb-discount"></span>
+            </div>
+            <div class="co-sb-row">
+              <span class="co-sb-row__key">Delivery</span>
+              <span class="co-sb-row__val" id="sb-delivery">—</span>
+            </div>
+            <div class="co-sb-row">
+              <span class="co-sb-row__key">Estimated lead time</span>
+              <span class="co-sb-row__val" id="sb-lead-time">4–6 weeks</span>
+            </div>
+          </div>
+
+          <div class="co-sb-total">
+            <span class="co-sb-total__label">Total</span>
+            <span class="co-sb-total__amount" id="sb-total">—</span>
+          </div>
+
+          <div class="co-trust">
+            <p class="co-trust-item">Secured by Stripe</p>
+            <p class="co-trust-item">Free returns within 30 days</p>
+            <p class="co-trust-item">5-year guarantee</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</PageLayout>
+
+<script>
+  import { initCheckout } from '@/lib/checkout/checkout-client';
+  initCheckout();
+</script>

@@ -1,0 +1,21 @@
+---
+/**
+ * Emits one JSON-LD block.
+ *
+ * `set:html` with `JSON.stringify` rather than a template literal: Astro would
+ * HTML-escape the JSON otherwise and produce `&quot;` inside a script tag,
+ * which no parser accepts.
+ *
+ * The `</script>` sequence is escaped because a product description containing
+ * it would otherwise close this tag early — the classic JSON-in-HTML injection.
+ */
+interface Props {
+  schema: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const { schema } = Astro.props;
+
+const json = JSON.stringify(schema).replace(/<\/script/gi, '<\\/script');
+---
+
+<script type="application/ld+json" is:inline set:html={json} />

@@ -1,0 +1,29 @@
+/* ============================================================
+   FORME — global stylesheet
+   Imported exactly once, by src/layouts/BaseLayout.astro.
+   ============================================================
+
+   Tailwind v4 is loaded WITHOUT Preflight: `theme.css` gives the token layer
+   and `utilities.css` the utility classes, but the reset is deliberately left
+   out. The theme ships its own reset in base.css (`* { box-sizing; margin;
+   padding }`, `img { width:100%; height:100%; object-fit:cover }`) which
+   Preflight would fight. Never change these two imports to a bare
+   `@import "tailwindcss"`.
+
+   Component and page CSS are NOT imported here — each .astro file imports its
+   own stylesheet from its frontmatter, and Astro dedupes them across pages.
+   See docs/ and src/styles/{components,pages}/.
+*/
+
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@config "../../tailwind.config.js";
+
+/* Foundation layer — extracted from the source theme's duplicated <style>
+   blocks. Order matters: tokens first, everything else reads from them. */
+@import './tokens.css';
+@import './base.css';
+@import './layout.css';
+@import './typography.css';
+@import './buttons.css';
+@import './animation.css';

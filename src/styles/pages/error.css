@@ -1,0 +1,123 @@
+/* ============================================================
+   ERROR PAGE
+   ============================================================
+   Imported by src/pages/404.astro (and /401 in M12).
+
+   NEW IN THE PORT — the source theme had no error template. Written in the
+   theme's register: oversized Cormorant numeral behind the message, the same
+   clay-brown accent and warm-stone hairlines as the rest of the site.
+   ============================================================ */
+
+.err {
+  padding: 120px 0 var(--section-py);
+  overflow: hidden;
+}
+
+/* The numeral used to be absolutely positioned inside the copy column, which
+   put it straight across the sentence it was meant to sit behind — at 620px
+   wide there was no "behind" to sit in. It is a column of its own now, so the
+   two never overlap at any width. */
+.err__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 620px) 1fr;
+  gap: var(--gap);
+  align-items: center;
+}
+
+.err__inner {
+  max-width: 620px;
+}
+
+/* Decoration: aria-hidden, unselectable, and out of the way of a pointer. */
+.err__code {
+  justify-self: center;
+  font-family: var(--font-heading);
+  font-size: clamp(120px, 18vw, 300px);
+  font-weight: 500;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  color: var(--color-soft-sand);
+  user-select: none;
+  pointer-events: none;
+}
+
+.err__title {
+  font-family: var(--font-heading);
+  font-size: clamp(40px, 6vw, 64px);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -1.4px;
+  color: var(--color-ink-black);
+}
+
+.err__title em {
+  font-style: italic;
+  color: var(--color-clay-brown);
+}
+
+.err__lead {
+  margin-top: 22px;
+  font-size: 18px;
+  line-height: 1.65;
+  color: var(--color-olive-gray);
+}
+
+.err__actions {
+  margin-top: 36px;
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.err__links {
+  margin-top: 48px;
+  padding-top: 28px;
+  border-top: 1px solid var(--color-warm-stone);
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.err__link {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-olive-gray);
+  transition: color var(--t-fast);
+}
+
+.err__link:hover {
+  color: var(--color-clay-brown);
+}
+
+.err__link:focus-visible {
+  outline: 2px solid var(--color-clay-brown);
+  outline-offset: 3px;
+}
+
+/* One column below the desktop grid. The numeral leads rather than trails:
+   read top to bottom it becomes a mark above the headline, which is where a
+   decorative numeral belongs once it can no longer sit beside the text. */
+@media (max-width: 1024px) {
+  .err__layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .err__code {
+    order: -1;
+    justify-self: start;
+    font-size: clamp(96px, 22vw, 180px);
+    line-height: 0.85;
+  }
+}
+
+@media (max-width: 640px) {
+  .err {
+    padding: 80px 0 var(--section-py);
+  }
+
+  .err__links {
+    gap: 18px;
+  }
+}

@@ -1,0 +1,108 @@
+---
+/**
+ * /journal/[slug] — an individual post.
+ *
+ * Prerendered via getStaticPaths, like everything a shopper browses. The
+ * "more reading" strip prefers posts in the same category and falls back to
+ * the most recent, so a category with a single post still shows something.
+ */
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import PageLayout from '@/layouts/PageLayout.astro';
+import ArticleCard from '@/components/ArticleCard.astro';
+import Img from '@/components/ui/Img.astro';
+import JsonLd from '@/components/seo/JsonLd.astro';
+import { articleSchema, breadcrumbSchema } from '@/lib/seo/schema';
+import '@/styles/pages/journal.css';
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const posts = await getCollection('journal', ({ data }) => !data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+};
+
+// Declared explicitly: annotating getStaticPaths with GetStaticPaths stops
+// Astro inferring the props back out of it, so `post` would be `unknown`.
+interface Props {
+  post: CollectionEntry<'journal'>;
+}
+
+const { post } = Astro.props as Props;
+const { Content } = await render(post);
+const { title, category, date, excerpt, image, imageAlt, readingTime, author } = post.data;
+
+const all = (await getCollection('journal', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+const others = all.filter((p) => p.id !== post.id);
+const sameCategory = others.filter((p) => p.data.category === category);
+const more = [...sameCategory, ...others.filter((p) => !sameCategory.includes(p))].slice(0, 3);
+
+const formattedDate = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+const trail = [{ label: 'Home', href: '/' }, { label: 'Journal', href: '/journal' }, { label: title }];
+const schema = [
+  articleSchema({ title, description: excerpt, date, author, image, slug: post.id }, Astro.site),
+  breadcrumbSchema(trail, Astro.site),
+];
+---
+
+<PageLayout
+  title={`${title} — Forme Journal`}
+  description={excerpt}
+  activeNav="Journal"
+  breadcrumbs={trail}
+>
+  <JsonLd schema={schema} />
+  <article class="jr-post">
+    <div class="container">
+      <div class="jr-post__inner">
+        <div class="jr-post__meta">
+          <span class="jr-post__cat">{category}</span>
+          <span class="jr-post__dot" aria-hidden="true"></span>
+          <time class="jr-post__date" datetime={date.toISOString().slice(0, 10)}>{formattedDate}</time>
+          {
+            readingTime && (
+              <>
+                <span class="jr-post__dot" aria-hidden="true" />
+                <span class="jr-post__reading">{readingTime} min read</span>
+              </>
+            )
+          }
+        </div>
+
+        <h1 class="jr-post__title">{title}</h1>
+        <p class="jr-post__excerpt">{excerpt}</p>
+      </div>
+
+      <div class="jr-post__inner">
+        <div class="jr-post__cover">
+          <Img filename={image} alt={imageAlt} loading="eager" fetchpriority="high" widths={[720, 1440]} sizes="(max-width: 780px) 100vw, 720px" />
+        </div>
+
+        <div class="jr-prose">
+          <Content />
+        </div>
+
+        <div class="jr-post__foot">
+          <p class="jr-post__author">Written by {author}</p>
+          <a href="/journal" class="text-link">All journal entries</a>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  {
+    more.length > 0 && (
+      <section class="jr-more">
+        <div class="container">
+          <h2 class="jr-more__heading">More reading</h2>
+          <div class="journal__grid">
+            {more.map((entry, i) => (
+              <ArticleCard post={entry} class={['reveal', i > 0 && `reveal--d${i}`].filter(Boolean).join(' ')} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</PageLayout>

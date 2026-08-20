@@ -1,0 +1,122 @@
+---
+/**
+ * /wishlist
+ *
+ * The source theme had a wishlist button on every product card that only
+ * changed its own colour, and a header link pointing at a page that did not
+ * exist. The store landed in M7; this is the page it was missing.
+ *
+ * Every product is rendered as a real `<ProductCard>` and the saved ones are
+ * revealed on the client — the same shape /search uses. The first version
+ * built cards from a template string in this file instead, and they drifted:
+ * no badge, no swatches, no icon pills, no sold-out state, and a raw `<img>`
+ * that skipped `astro:assets`. A second copy of a component's markup is a copy
+ * that will be wrong, so there is only one now.
+ */
+import PageLayout from '@/layouts/PageLayout.astro';
+import ProductCard from '@/components/product/ProductCard.astro';
+import { allProducts } from '@/data/products';
+import '@/styles/pages/shop.css';
+import '@/styles/pages/wishlist.css';
+
+const products = await allProducts();
+---
+
+<PageLayout
+  title="Wishlist — Forme"
+  description="Pieces you have saved."
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Wishlist' }]}
+  noindex
+>
+  <section class="wl">
+    <div class="container">
+      <div class="wl__head">
+        <p class="wl__eyebrow">Saved</p>
+        <h1 class="wl__title">Your wishlist</h1>
+        <p class="wl__count" id="wlCount"></p>
+      </div>
+
+      <div class="wl__empty" id="wlEmpty" hidden>
+        <p class="wl__empty-title">Nothing saved yet</p>
+        <p class="wl__empty-text">
+          The heart on any product card keeps it here — useful when a room is still being decided.
+        </p>
+        <a class="btn btn--primary" href="/shop">Browse the collection</a>
+      </div>
+
+      {/* Hidden until the store has read localStorage: revealing it first
+          would show all nineteen products for a frame. */}
+      <div class="shop-grid" id="wlGrid" hidden>
+        {
+          products.map((product) => (
+            <ProductCard product={product} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 30vw">
+              {/* The card's own heart removes too, but it only appears on
+                  hover — which a touch device does not have. */}
+              <button class="wl__remove" type="button" data-wishlist-remove={product.slug}>
+                Remove
+              </button>
+            </ProductCard>
+          ))
+        }
+      </div>
+
+      <div class="wl__actions" id="wlActions" hidden>
+        <button class="btn btn--secondary" type="button" id="wlClear">Clear wishlist</button>
+      </div>
+    </div>
+  </section>
+</PageLayout>
+
+<script>
+  import { wishlist } from '@/lib/cart/collections-store';
+  import { openOverlayById } from '@/lib/behaviors/overlay';
+
+  const grid = document.getElementById('wlGrid');
+  const empty = document.getElementById('wlEmpty');
+  const actions = document.getElementById('wlActions');
+  const count = document.getElementById('wlCount');
+
+  if (grid && empty) {
+    const cards = new Map<string, HTMLElement>();
+    for (const card of grid.querySelectorAll<HTMLElement>('[data-product-slug]')) {
+      cards.set(card.dataset.productSlug!, card);
+    }
+
+    wishlist.subscribe((slugs) => {
+      // A saved list can outlive a product it points at; an unknown slug just
+      // has no card to show.
+      const saved = slugs.filter((slug) => cards.has(slug));
+
+      for (const [slug, card] of cards) card.hidden = !saved.includes(slug);
+
+      // Newest first, matching the order the store keeps. Appending a node
+      // already in the grid moves it, so no removal step is needed.
+      for (const slug of saved) grid.appendChild(cards.get(slug)!);
+
+      const hasAny = saved.length > 0;
+      grid.hidden = !hasAny;
+      empty.hidden = hasAny;
+      if (actions) actions.hidden = !hasAny;
+      if (count) count.textContent = hasAny ? `${saved.length} ${saved.length === 1 ? 'piece' : 'pieces'}` : '';
+    });
+
+    wishlist.init();
+
+    document.addEventListener('click', (event) => {
+      const el = event.target as HTMLElement;
+
+      const remove = el.closest<HTMLElement>('[data-wishlist-remove]');
+      if (remove) {
+        wishlist.remove(remove.dataset.wishlistRemove!);
+        return;
+      }
+
+      // The cards here are ordinary product cards, so the global add handler
+      // in cart-ui.ts covers them — but the drawer should still open.
+      const add = el.closest<HTMLElement>('[data-add-to-cart]');
+      if (add && grid.contains(add)) openOverlayById('ediCart');
+
+      if (el.closest('#wlClear')) wishlist.clear();
+    });
+  }
+</script>

@@ -1,0 +1,59 @@
+---
+/**
+ * The standard page shell: promo bar, header, content, footer, overlays.
+ *
+ * Every page in the theme uses this. BaseLayout stays bare underneath it for
+ * the rare page that needs a different frame (e.g. a print receipt), but the
+ * chrome is deliberately not optional — the source theme's checkout shipped
+ * the same header and footer as everything else, so there is no "reduced
+ * chrome" variant to support.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PromoBar from '@/components/layout/PromoBar.astro';
+import Header from '@/components/layout/Header.astro';
+import Footer from '@/components/layout/Footer.astro';
+import Breadcrumb, { type Crumb } from '@/components/layout/Breadcrumb.astro';
+import SiteOverlays from '@/components/layout/SiteOverlays.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  ogImage?: string;
+  bodyClass?: string;
+  /** Force the active nav item; otherwise matched against the URL. */
+  activeNav?: string;
+  /** Omit for pages without a trail (home, shop, about). */
+  breadcrumbs?: Crumb[];
+  /** Override the announcement bar for this page. */
+  promoMessage?: string;
+  /** Keep this page out of search results — see BaseLayout. */
+  noindex?: boolean;
+}
+
+const { title, description, ogImage, bodyClass, activeNav, breadcrumbs, promoMessage, noindex } =
+  Astro.props;
+---
+
+<BaseLayout title={title} description={description} ogImage={ogImage} bodyClass={bodyClass} noindex={noindex}>
+  <PromoBar message={promoMessage} />
+  <Header activeNav={activeNav} />
+
+  {breadcrumbs && breadcrumbs.length > 0 && <Breadcrumb items={breadcrumbs} />}
+
+  <main id="main">
+    <slot />
+  </main>
+
+  <Footer />
+  <SiteOverlays activeNav={activeNav} />
+
+  <script>
+    import { initReveal } from '@/lib/behaviors/reveal';
+    import { initCartUI } from '@/lib/cart/cart-ui';
+
+    initReveal();
+    // The header badge and the drawer are on every page, so the cart binds
+    // here rather than per-page.
+    initCartUI();
+  </script>
+</BaseLayout>

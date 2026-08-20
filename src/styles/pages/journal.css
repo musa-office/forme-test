@@ -1,0 +1,259 @@
+/* ============================================================
+   JOURNAL  (index + post)
+   ============================================================
+   Imported by src/pages/journal/index.astro and journal/[slug].astro.
+
+   NEW IN THE PORT. The source theme linked to `journal/*.html` from every page
+   but shipped no journal templates at all — the only journal content that
+   existed was three article cards on the homepage. The card itself is ported
+   (src/styles/components/article-card.css); everything below is written to
+   match the theme's existing register: Cormorant display headings, generous
+   measure, clay-brown accents, warm-stone hairlines.
+   ============================================================ */
+
+/* ── Index header ────────────────────────────────────────────────────── */
+.jr-hero {
+  padding: 96px 0 64px;
+  border-bottom: 1px solid var(--color-warm-stone);
+}
+
+.jr-hero__label {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--color-clay-brown);
+  margin-bottom: 16px;
+}
+
+.jr-hero__title {
+  font-family: var(--font-heading);
+  font-size: clamp(44px, 6vw, 72px);
+  font-weight: 500;
+  line-height: 1.03;
+  letter-spacing: -1.6px;
+  color: var(--color-ink-black);
+  max-width: 16ch;
+}
+
+.jr-hero__lead {
+  margin-top: 22px;
+  font-size: 18px;
+  line-height: 1.65;
+  color: var(--color-olive-gray);
+  max-width: 54ch;
+}
+
+.jr-index {
+  padding: 64px 0 var(--section-py);
+}
+
+/* ── Post ────────────────────────────────────────────────────────────── */
+.jr-post {
+  padding: 72px 0 var(--section-py);
+}
+
+.jr-post__inner {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.jr-post__meta {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.jr-post__cat {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--color-clay-brown);
+}
+
+.jr-post__dot {
+  width: 3px;
+  height: 3px;
+  background: var(--color-warm-stone);
+  border-radius: 50%;
+}
+
+.jr-post__date,
+.jr-post__reading {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+  color: #787878;
+}
+
+.jr-post__title {
+  font-family: var(--font-heading);
+  font-size: clamp(38px, 5vw, 60px);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -1.2px;
+  color: var(--color-ink-black);
+}
+
+.jr-post__excerpt {
+  margin-top: 20px;
+  font-size: 20px;
+  line-height: 1.6;
+  color: var(--color-olive-gray);
+}
+
+.jr-post__cover {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--color-soft-sand);
+  margin: 48px 0 56px;
+}
+
+/* ── Post body ───────────────────────────────────────────────────────
+   The only place in the theme where headings are styled generically rather
+   than per block — Markdown produces bare h2/h3/p/ul, so there is nothing
+   else to hang the rules on. Scoped to .jr-prose so it cannot leak into a
+   ported section. */
+.jr-prose {
+  font-size: 18px;
+  line-height: 1.75;
+  color: var(--color-ink-black);
+}
+
+.jr-prose > * + * {
+  margin-top: 26px;
+}
+
+.jr-prose h2 {
+  font-family: var(--font-heading);
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.4px;
+  margin-top: 52px;
+}
+
+.jr-prose h3 {
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.2;
+  margin-top: 40px;
+}
+
+.jr-prose ul,
+.jr-prose ol {
+  padding-left: 22px;
+}
+
+.jr-prose ul {
+  list-style: disc;
+}
+
+.jr-prose ol {
+  list-style: decimal;
+}
+
+.jr-prose li + li {
+  margin-top: 10px;
+}
+
+.jr-prose li::marker {
+  color: var(--color-clay-brown);
+}
+
+.jr-prose a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--color-clay-brown);
+  transition: color var(--t-fast);
+}
+
+.jr-prose a:hover {
+  color: var(--color-clay-brown);
+}
+
+.jr-prose strong {
+  font-weight: 700;
+}
+
+.jr-prose em {
+  font-style: italic;
+}
+
+.jr-prose blockquote {
+  border-left: 2px solid var(--color-clay-brown);
+  padding-left: 28px;
+  margin-top: 40px;
+  font-family: var(--font-heading);
+  font-size: 26px;
+  line-height: 1.45;
+  font-style: italic;
+  color: var(--color-charcoal-green);
+}
+
+.jr-prose blockquote p + p {
+  margin-top: 16px;
+}
+
+/* ── Footer of a post ────────────────────────────────────────────────── */
+.jr-post__foot {
+  margin-top: 64px;
+  padding-top: 32px;
+  border-top: 1px solid var(--color-warm-stone);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.jr-post__author {
+  font-size: 15px;
+  color: var(--color-olive-gray);
+}
+
+.jr-more {
+  padding: 0 0 var(--section-py);
+}
+
+.jr-more__heading {
+  font-family: var(--font-heading);
+  font-size: 40px;
+  font-weight: 500;
+  letter-spacing: -0.6px;
+  margin-bottom: 40px;
+}
+
+@media (max-width: 640px) {
+  .jr-hero {
+    padding: 64px 0 44px;
+  }
+
+  .jr-post {
+    padding: 48px 0 var(--section-py);
+  }
+
+  .jr-post__cover {
+    margin: 36px 0 40px;
+  }
+
+  .jr-prose {
+    font-size: 17px;
+  }
+
+  .jr-prose h2 {
+    font-size: 28px;
+    margin-top: 40px;
+  }
+
+  .jr-prose blockquote {
+    font-size: 22px;
+    padding-left: 20px;
+  }
+}

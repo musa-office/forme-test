@@ -1,0 +1,148 @@
+---
+/**
+ * Shop facets.
+ *
+ * Same markup as the source, with three differences that make it work:
+ *   1. Counts come from the catalog instead of being hard-coded (the source
+ *      showed 42/31/24/36 beside a twelve-product grid).
+ *   2. Every control carries the data attribute shop-filter.ts binds to.
+ *   3. The price slider's bounds come from the real price range rather than a
+ *      fixed €0–€12,000 against a catalogue that tops out at €4,800.
+ *
+ * The checkboxes remain `<span role="checkbox">` inside a `<label>`, as the
+ * source had them, but they now take focus and respond to Enter/Space —
+ * shop-filter.ts handles the keyboard, and shop.css gives them a focus ring.
+ */
+import { categoriesWithCounts, coloursWithCounts, priceRange, onSaleProducts } from '@/data/products';
+import { toMajor } from '@/lib/money';
+import Icon from '@/components/ui/Icon.astro';
+
+const categories = await categoriesWithCounts();
+const colours = await coloursWithCounts();
+const range = await priceRange();
+const saleCount = (await onSaleProducts()).length;
+
+// Round the slider ceiling up to a clean step above the dearest product, so
+// the top of the track always includes everything.
+const maxMajor = Math.ceil(toMajor(range.max) / 500) * 500;
+---
+
+<aside class="shop-sidebar" id="shopSidebar" aria-label="Filters">
+  <div class="shop-sidebar__header">
+    <p class="shop-sidebar__heading">Filters</p>
+    <button class="shop-sidebar__clear" type="button" aria-label="Clear all active filters">
+      Clear all
+      <span class="shop-sidebar__active-count" aria-live="polite">0</span>
+    </button>
+  </div>
+
+  <div class="shop-filter is-open">
+    <button class="shop-filter__toggle" type="button" aria-expanded="true">
+      Availability
+      <span class="shop-filter__toggle-icon" aria-hidden="true"><Icon name="chevron-right" size={14} /></span>
+    </button>
+    <div class="shop-filter__body">
+      <div class="shop-toggle-row">
+        <span class="shop-toggle-label" id="stock-label">In stock only</span>
+        {/* Buttons, not `<div role="switch" tabindex="0">`. That markup takes
+            focus and announces itself as a switch, but Space and Enter do
+            nothing unless a key handler is written by hand — and none was. A
+            real button gets keyboard activation from the browser. */}
+        <button
+          class="shop-toggle"
+          type="button"
+          role="switch"
+          aria-checked="false"
+          aria-labelledby="stock-label"
+          data-filter-stock></button>
+      </div>
+      <div class="shop-toggle-row">
+        <span class="shop-toggle-label" id="sale-label">On sale ({saleCount})</span>
+        {/* `data-filter-sale`, not `data-chip="sale"`. Sharing the chip
+            attribute with the chip row meant this switch received chip styling
+            (`cat-chips__item--active`) that its own `.shop-toggle` rules never
+            read — so it filtered correctly and looked untouched. */}
+        <button
+          class="shop-toggle"
+          type="button"
+          role="switch"
+          aria-checked="false"
+          aria-labelledby="sale-label"
+          data-filter-sale></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="shop-filter is-open">
+    <button class="shop-filter__toggle" type="button" aria-expanded="true">
+      Price
+      <span class="shop-filter__toggle-icon" aria-hidden="true"><Icon name="chevron-right" size={14} /></span>
+    </button>
+    <div class="shop-filter__body">
+      <div class="shop-price-range">
+        <div class="shop-price-values">
+          <span data-range-label>€0 — €{maxMajor.toLocaleString('en-IE')}</span>
+          <span>max €{maxMajor.toLocaleString('en-IE')}</span>
+        </div>
+        <input
+          class="shop-range-input"
+          type="range"
+          min={Math.floor(toMajor(range.min))}
+          max={maxMajor}
+          step="100"
+          value={maxMajor}
+          aria-label="Maximum price"
+        />
+      </div>
+    </div>
+  </div>
+
+  <div class="shop-filter is-open">
+    <button class="shop-filter__toggle" type="button" aria-expanded="true">
+      Category
+      <span class="shop-filter__toggle-icon" aria-hidden="true"><Icon name="chevron-right" size={14} /></span>
+    </button>
+    <div class="shop-filter__body shop-check-list">
+      {
+        categories.map((category) => (
+          <label class="shop-check-item" tabindex="0" data-filter-category={category.slug}>
+            <span class="shop-check-box" role="checkbox" aria-checked="false" />
+            <span class="shop-check-label">{category.label}</span>
+            <span class="shop-check-count">{category.count}</span>
+          </label>
+        ))
+      }
+    </div>
+  </div>
+
+  {/* Finish. The source listed eight fixed swatches here, marked the first
+      "selected", and read none of them — a filter that could not filter. These
+      come from the catalog's own swatch options and drive a real query. */}
+  {
+    colours.length > 0 && (
+      <div class="shop-filter is-open">
+        <button class="shop-filter__toggle" type="button" aria-expanded="true">
+          Finish
+          <span class="shop-filter__toggle-icon" aria-hidden="true">
+            <Icon name="chevron-right" size={14} />
+          </span>
+        </button>
+        <div class="shop-filter__body">
+          <div class="shop-color-grid" role="group" aria-label="Filter by finish">
+            {colours.map((colour) => (
+              <button
+                class="shop-color-swatch"
+                type="button"
+                style={`background:${colour.hex}`}
+                data-filter-colour={colour.label}
+                aria-pressed="false"
+                aria-label={`${colour.label} (${colour.count} ${colour.count === 1 ? 'piece' : 'pieces'})`}
+                title={colour.label}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    )
+  }
+</aside>

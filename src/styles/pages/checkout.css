@@ -1,0 +1,1312 @@
+/* ============================================================
+   CHECKOUT
+   ============================================================
+   Imported by src/pages/checkout.astro.
+
+   Ported from frome-checkout.html — the three-step stepper, the form panels,
+   the delivery method radios, the review cards and the sticky order sidebar.
+
+   THREE RULES WERE DELETED, NOT PORTED: `.co-pay-icons`, `.co-pay-icon` and
+   `.co-input-wrap__icons`. They dressed the source's own card-number, expiry
+   and CVC inputs, and those inputs are gone — see the note at the top of
+   src/pages/checkout.astro. Stripe renders the card fields inside an iframe on
+   its own domain, so there is nothing here left to style.
+
+   `.co-stripe-mount` at the end is where that iframe lands.
+   ============================================================ */
+
+.co-page {
+  padding: 56px 0 120px;
+}
+
+.co-page__inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--container-px);
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 0 52px;
+  align-items: start;
+}
+
+.co-heading {
+  margin-bottom: 48px;
+}
+
+.co-heading__eyebrow {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--color-olive-gray);
+  margin-bottom: 10px;
+}
+
+.co-heading__title {
+  font-family: var(--font-heading);
+  font-size: 48px;
+  font-weight: 500;
+  letter-spacing: -0.8px;
+  line-height: 1.05;
+  color: var(--color-ink-black);
+}
+
+.co-heading__title em {
+  font-style: italic;
+  color: var(--color-clay-brown);
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  border: 1px solid #d9d9d9;
+  background: #fff;
+  margin-bottom: 48px;
+  overflow: hidden;
+}
+
+.stepper__item {
+  padding: 22px 24px 0;
+  position: relative;
+  border-right: 1px solid #d9d9d9;
+  transition: background var(--t-med);
+  cursor: default;
+}
+
+.stepper__item:last-child {
+  border-right: none;
+}
+
+.stepper__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+
+.stepper__step-num {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  transition: color var(--t-med);
+}
+
+.stepper__check {
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stepper__title {
+  font-family: var(--font-heading);
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -0.4px;
+  line-height: 1.05;
+  margin-bottom: 5px;
+  transition: color var(--t-med);
+}
+
+.stepper__sub {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  margin-bottom: 18px;
+  transition: color var(--t-med);
+}
+
+.stepper__bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  transition: height var(--t-med), background var(--t-med), opacity var(--t-med);
+}
+
+.stepper__item--upcoming {
+  background: #fff;
+}
+
+.stepper__item--upcoming .stepper__step-num {
+  color: var(--color-warm-stone);
+}
+
+.stepper__item--upcoming .stepper__title {
+  color: #8f8f8f;
+}
+
+.stepper__item--upcoming .stepper__sub {
+  color: var(--color-warm-stone);
+  opacity: 0.6;
+}
+
+.stepper__item--upcoming .stepper__bar {
+  height: 2px;
+  background: #d9d9d9;
+}
+
+.stepper__item--active {
+  background: var(--color-paper-white);
+}
+
+.stepper__item--active .stepper__step-num {
+  color: var(--color-clay-brown);
+}
+
+.stepper__item--active .stepper__title {
+  color: var(--color-ink-black);
+}
+
+.stepper__item--active .stepper__sub {
+  color: var(--color-olive-gray);
+}
+
+.stepper__item--active .stepper__bar {
+  height: 4px;
+  background: var(--color-clay-brown);
+}
+
+.stepper__item--done {
+  background: #fff;
+}
+
+.stepper__item--done .stepper__step-num {
+  color: var(--color-olive-gray);
+}
+
+.stepper__item--done .stepper__title {
+  color: var(--color-warm-stone);
+}
+
+.stepper__item--done .stepper__sub {
+  color: var(--color-warm-stone);
+  opacity: 0.65;
+}
+
+.stepper__item--done .stepper__check {
+  color: var(--color-clay-brown);
+}
+
+.stepper__item--done .stepper__bar {
+  height: 2px;
+  background: var(--color-clay-brown);
+  opacity: 0.4;
+}
+
+.co-panel {
+  display: none;
+}
+
+.co-panel.is-active {
+  display: block;
+}
+
+.co-panel__head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 36px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #d9d9d9;
+}
+
+.co-panel__num {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-style: italic;
+  color: var(--color-clay-brown);
+}
+
+.co-panel__title {
+  font-family: var(--font-heading);
+  font-size: 38px;
+  font-weight: 500;
+  letter-spacing: -0.5px;
+  line-height: 1.1;
+  color: var(--color-ink-black);
+}
+
+.co-section {
+  margin-bottom: 36px;
+}
+
+.co-section+.co-section {
+  padding-top: 32px;
+  border-top: 1px solid #d9d9d9;
+}
+
+.co-section__eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--color-olive-gray);
+  margin-bottom: 20px;
+}
+
+.co-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.co-fields--2col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.co-fields--3col {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 18px;
+}
+
+.co-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.co-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #767676;
+}
+
+.co-label__opt {
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--color-warm-stone);
+  opacity: 0.65;
+  font-size: 11px;
+}
+
+.co-input {
+  width: 100%;
+  border: 1px solid #d9d9d9;
+  background: #fff;
+  padding: 13px 15px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--color-ink-black);
+  outline: none;
+  transition: border-color var(--t-fast), box-shadow var(--t-fast);
+  -webkit-appearance: none;
+  border-radius: 0;
+}
+
+.co-input::placeholder {
+  color: var(--color-warm-stone);
+  font-weight: 400;
+}
+
+.co-input:focus {
+  border-color: var(--color-clay-brown);
+  box-shadow: 0 0 0 3px rgba(160, 96, 61, 0.1);
+}
+
+.co-input:focus-visible {
+  outline: none;
+}
+
+select.co-input {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23B8AA9A' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 40px;
+  cursor: pointer;
+}
+
+.co-input-wrap {
+  position: relative;
+}
+
+.co-input-wrap .co-input {
+  padding-right: 52px;
+}
+
+.co-card-icon {
+  height: 20px;
+  width: auto;
+  opacity: 0.45;
+}
+
+.co-methods {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.co-method {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border: 1px solid #d9d9d9;
+  background: #fff;
+  padding: 18px 20px;
+  cursor: pointer;
+  transition: border-color var(--t-fast), background var(--t-fast);
+  position: relative;
+}
+
+.co-method:hover {
+  border-color: var(--color-warm-stone);
+}
+
+.co-method.is-selected {
+  border-color: var(--color-ink-black);
+  background: var(--color-paper-white);
+}
+
+.co-method__radio {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.co-method__dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 2px solid var(--color-warm-stone);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color var(--t-fast);
+}
+
+.co-method.is-selected .co-method__dot {
+  border-color: var(--color-ink-black);
+}
+
+.co-method__dot::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-ink-black);
+  display: none;
+}
+
+.co-method.is-selected .co-method__dot::after {
+  display: block;
+}
+
+.co-method__body {
+  flex: 1;
+}
+
+.co-method__name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-ink-black);
+}
+
+.co-method__desc {
+  font-size: 14px;
+  color: var(--color-warm-stone);
+  margin-top: 2px;
+}
+
+.co-method__price {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-ink-black);
+  flex-shrink: 0;
+}
+
+.co-method__price--free {
+  color: var(--color-olive-gray);
+}
+
+.co-check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.co-check__box {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--color-soft-sand);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color var(--t-fast), background var(--t-fast);
+}
+
+.co-check__input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.co-check__input:checked+.co-check__box {
+  border-color: var(--color-ink-black);
+  background: var(--color-ink-black);
+}
+
+.co-check__input:checked+.co-check__box::after {
+  content: '';
+  display: block;
+  width: 5px;
+  height: 9px;
+  border: 2px solid #fff;
+  border-top: none;
+  border-left: none;
+  transform: rotate(45deg) translateY(-1px);
+}
+
+.co-check__label {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-ink-black);
+}
+
+.co-billing-extra {
+  margin-top: 20px;
+}
+
+.co-billing-extra.is-hidden {
+  display: none;
+}
+
+.co-review-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.co-review-card {
+  background: #fff;
+  border: 1px solid #d9d9d9;
+  padding: 24px;
+}
+
+.co-review-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.co-review-card__tag {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--color-olive-gray);
+}
+
+.co-review-card__edit {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-clay-brown);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: opacity var(--t-fast);
+}
+
+.co-review-card__edit:hover {
+  opacity: 0.75;
+}
+
+.co-review-card__name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-ink-black);
+  margin-bottom: 5px;
+}
+
+.co-review-card__line {
+  font-size: 15px;
+  color: #545454;
+  line-height: 1.55;
+}
+
+.co-review-card__divider {
+  height: 1px;
+  background: var(--color-soft-sand);
+  margin: 12px 0;
+}
+
+.co-review-card__method {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-olive-gray);
+}
+
+.co-review-items {
+  border: 1px solid #d9d9d9;
+  margin-bottom: 32px;
+}
+
+.co-review-items__head {
+  padding: 16px 20px;
+  border-bottom: 1px solid #d9d9d9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.co-review-items__label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--color-olive-gray);
+}
+
+.co-review-items__count {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-warm-stone);
+}
+
+.co-review-item {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(221, 209, 193, 0.5);
+}
+
+.co-review-item:last-child {
+  border-bottom: none;
+}
+
+.co-review-item__img {
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  background: var(--color-soft-sand);
+  flex-shrink: 0;
+}
+
+.co-review-item__name {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-ink-black);
+  margin-bottom: 3px;
+}
+
+.co-review-item__meta {
+  font-size: 13px;
+  color: var(--color-warm-stone);
+}
+
+.co-review-item__price {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-ink-black);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.co-review-item__qty {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-warm-stone);
+  display: block;
+  text-align: right;
+  margin-top: 2px;
+}
+
+.co-terms {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #d9d9d9;
+  margin-bottom: 28px;
+}
+
+.co-terms__text {
+  font-size: 14px;
+  color: var(--color-warm-stone);
+  line-height: 1.55;
+}
+
+.co-terms__text a {
+  color: var(--color-ink-black);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.co-panel__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 36px;
+  padding-top: 28px;
+  border-top: 1px solid #d9d9d9;
+}
+
+.co-back-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-warm-stone);
+  transition: color var(--t-fast);
+}
+
+.co-back-btn:hover {
+  color: var(--color-ink-black);
+}
+
+.co-back-btn svg {
+  transition: transform var(--t-fast);
+}
+
+.co-back-btn:hover svg {
+  transform: translateX(-3px);
+}
+
+.co-sidebar {
+  position: sticky;
+  top: 24px;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: co-sidebar-enter 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: 0.05s;
+  color: var(--color-ink-black);
+}
+
+.co-block {
+  background: #ffffff;
+  border: 1px solid #d9d9d9;
+  border-radius: 10px;
+  padding: 26px 28px;
+  animation: co-block-enter 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.co-block:nth-child(1) {
+  animation-delay: 0.12s;
+}
+
+.co-block:nth-child(2) {
+  animation-delay: 0.22s;
+}
+
+.co-block:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+.co-block:nth-child(4) {
+  animation-delay: 0.42s;
+}
+
+.co-block:nth-child(5) {
+  animation-delay: 0.52s;
+}
+
+.co-block--items {
+  background: #f6f6f6;
+  padding: 22px 24px;
+}
+
+.co-sb-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--color-olive-gray);
+  margin-bottom: 16px;
+}
+
+.co-sb-items {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.co-sb-item {
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.co-sb-item__thumb {
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  background: #f0ece6;
+  border-radius: 6px;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.co-sb-item__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.co-sb-item__qty-dot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 18px;
+  height: 18px;
+  background: var(--color-clay-brown);
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.co-sb-item__name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-ink-black);
+  line-height: 1.25;
+  margin-bottom: 2px;
+}
+
+.co-sb-item__variant {
+  font-size: 12px;
+  color: var(--color-olive-gray);
+}
+
+.co-sb-item__price {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-ink-black);
+  white-space: nowrap;
+}
+
+.co-sb-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.co-sb-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid #d9d9d9;
+}
+
+.co-sb-row:last-child {
+  border-bottom: none;
+}
+
+.co-sb-row__key {
+  font-size: 14px;
+  color: var(--color-olive-gray);
+}
+
+.co-sb-row__val {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-ink-black);
+}
+
+.co-sb-row__val--free {
+  color: #3f7d57;
+}
+
+.co-sb-row__val--muted {
+  font-weight: 400;
+  color: var(--color-olive-gray);
+}
+
+.co-sb-row--subtotal .co-sb-row__key,
+    .co-sb-row--subtotal .co-sb-row__val {
+  font-size: 15px;
+}
+
+.co-block--promo {
+  padding: 20px 28px;
+}
+
+.co-sb-promo {
+  display: flex;
+  gap: 0;
+  margin-top: 12px;
+}
+
+.co-sb-promo__input {
+  flex: 1;
+  border: 1px solid #d9d9d9;
+  border-radius: 10px 0 0 10px;
+  background: #fff;
+  padding: 12px 14px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--color-ink-black);
+  outline: none;
+  transition: border-color var(--t-fast);
+}
+
+.co-sb-promo__input::placeholder {
+  color: var(--color-warm-stone);
+}
+
+.co-sb-promo__input:focus {
+  border-color: var(--color-clay-brown);
+}
+
+.co-sb-promo__btn {
+  padding: 12px 18px;
+  background: var(--color-clay-brown);
+  border: 1px solid var(--color-clay-brown);
+  border-left: none;
+  border-radius: 0 10px 10px 0;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: #fff;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: background var(--t-fast), color var(--t-fast);
+  white-space: nowrap;
+}
+
+.co-sb-promo__btn:hover {
+  background: #8a4f31;
+  color: #fff;
+  border-color: #8a4f31;
+}
+
+.co-block--total {
+  padding: 22px 28px 26px;
+  border-top: 3px solid var(--color-clay-brown);
+  position: relative;
+}
+
+.co-sb-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.co-sb-total__label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--color-olive-gray);
+}
+
+.co-sb-total__amount {
+  font-family: var(--font-heading);
+  font-size: 40px;
+  font-weight: 500;
+  letter-spacing: -0.5px;
+  color: var(--color-ink-black);
+  line-height: 1;
+}
+
+.co-sb-total__note {
+  font-size: 12px;
+  color: var(--color-olive-gray);
+  margin-top: 4px;
+}
+
+.co-block--trust {
+  background: #f6f6f6;
+  padding: 20px 24px;
+}
+
+.co-trust-items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.co-trust-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.co-trust-item__icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f0ece6;
+  border-radius: 6px;
+  color: var(--color-clay-brown);
+}
+
+.co-trust-item__text {
+  font-size: 13px;
+  color: var(--color-olive-gray);
+  line-height: 1.4;
+}
+
+.co-trust-item__text strong {
+  color: var(--color-ink-black);
+  font-weight: 600;
+  display: block;
+  font-size: 13px;
+  margin-bottom: 1px;
+}
+
+.co-secure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 24px 20px;
+  font-size: 12px;
+  color: var(--color-olive-gray);
+  letter-spacing: 0.4px;
+}
+
+.co-secure svg {
+  flex-shrink: 0;
+  color: var(--color-warm-stone);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .co-sidebar,
+      .co-block {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+@media (max-width: 1080px) {
+  .co-page__inner {
+    grid-template-columns: 1fr 360px;
+    gap: 0 36px;
+  }
+}
+
+@media (max-width: 900px) {
+  .co-page__inner {
+    grid-template-columns: 1fr;
+    gap: 48px;
+  }
+
+  .co-sidebar {
+    position: static;
+    animation: none;
+    order: -1;
+  }
+
+  .co-block {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .co-heading__title {
+    font-size: 38px;
+  }
+
+  .co-fields--3col {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .co-page {
+    padding: 36px 0 80px;
+  }
+
+  .co-heading {
+    margin-bottom: 32px;
+  }
+
+  .co-heading__title {
+    font-size: 32px;
+  }
+
+  .co-panel__title {
+    font-size: 28px;
+  }
+
+  .stepper__title {
+    font-size: 22px;
+  }
+
+  .stepper__step-num {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+  }
+
+  .stepper__sub {
+    font-size: 11px;
+    margin-bottom: 14px;
+  }
+
+  .stepper__item {
+    padding: 16px 16px 0;
+  }
+
+  .co-fields--2col {
+    grid-template-columns: 1fr;
+  }
+
+  .co-fields--3col {
+    grid-template-columns: 1fr;
+  }
+
+  .co-review-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .co-panel__footer {
+    flex-direction: column-reverse;
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .co-footer__inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+}
+
+@keyframes co-sidebar-enter {
+  from {
+    opacity: 0;
+    transform: translateX(60px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes co-block-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── Payment mount ─────────────────────────────────────────────────────
+   Stripe injects its iframe here. It sizes itself, so the only job of this
+   block is to reserve space and avoid the panel collapsing while the script
+   loads. */
+.co-stripe-mount {
+  min-height: 320px;
+}
+
+/* ── Payment loading state ─────────────────────────────────────────────
+   This replaced a `.co-stripe-mount:empty::after` label, which could not work:
+   the mount stays `hidden` until the session request comes back, so the whole
+   wait — round-trip plus js.stripe.com — showed an empty panel. This element
+   is shown the instant step three opens instead.
+
+   A skeleton rather than a spinner because the shape it settles into is a
+   form, and matching that shape means the panel does not jump when Stripe
+   arrives. */
+.co-pay-loading {
+  min-height: 320px;
+  padding: 4px 0 8px;
+}
+
+.co-pay-loading__text {
+  font-family: var(--font-body);
+  font-size: 14px;
+  letter-spacing: 0.3px;
+  color: var(--color-charcoal-green);
+  margin-bottom: 22px;
+}
+
+.co-pay-loading__skeleton {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 16px;
+}
+
+.co-pay-loading__bar {
+  display: block;
+  height: 46px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--color-soft-sand) 0%,
+    var(--color-paper-white) 40%,
+    var(--color-soft-sand) 80%
+  );
+  background-size: 300% 100%;
+  animation: co-pay-shimmer 1.5s ease-in-out infinite;
+}
+
+.co-pay-loading__bar--label {
+  height: 12px;
+  width: 120px;
+  flex: 0 0 100%;
+}
+
+.co-pay-loading__bar--field {
+  flex: 0 0 100%;
+}
+
+.co-pay-loading__bar--half {
+  flex: 1 1 140px;
+}
+
+@keyframes co-pay-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+
+/* A shimmer is decoration; the sentence above it carries the meaning. */
+@media (prefers-reduced-motion: reduce) {
+  .co-pay-loading__bar {
+    animation: none;
+    background: var(--color-soft-sand);
+  }
+}
+
+/* Demo Mode: no Stripe keys configured. The theme has to be fully clickable
+   without credentials, so this replaces the payment step rather than leaving a
+   dead panel. */
+.co-demo-notice {
+  border: 1px dashed var(--color-clay-brown);
+  background: #faf6f1;
+  padding: 24px 26px;
+  margin-bottom: 24px;
+}
+
+.co-demo-notice__title {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--color-clay-brown);
+  margin-bottom: 10px;
+}
+
+.co-demo-notice__text {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--color-olive-gray);
+}
+
+.co-demo-notice__text code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  background: var(--color-soft-sand);
+  padding: 1px 5px;
+}
+
+/* Errors from session creation. The source's checkout could not fail, so it
+   had nowhere to say so. */
+.co-error {
+  display: none;
+  border-left: 3px solid var(--color-clay-brown);
+  background: #f6ece7;
+  padding: 14px 18px;
+  margin-top: 16px;
+  font-size: 15px;
+  color: var(--color-clay-brown);
+}
+
+.co-error.is-shown {
+  display: block;
+}
+
+/* Empty cart — reaching /checkout with nothing in the cart was not a state the
+   source could produce, since its totals were a constant. */
+.co-empty {
+  padding: 80px 0;
+  text-align: center;
+}
+
+.co-empty__title {
+  font-family: var(--font-heading);
+  font-size: 34px;
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+
+.co-empty__text {
+  color: var(--color-olive-gray);
+  margin-bottom: 24px;
+}
+
+/* Note under the delivery-method choice explaining that the address is
+   collected by Stripe on the payment step. Added when the duplicate address
+   form was removed. */
+.co-note {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-soft-sand);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-warm-stone);
+}
+
+/* Structural wrappers the source used without styling — the grid parents place
+   them, but naming them here keeps the class audit honest and gives the two
+   columns a defined behaviour rather than an accidental one. */
+.co-form {
+  min-width: 0;
+}
+
+.co-sb-heading {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--color-warm-stone);
+  margin-bottom: 18px;
+}
+
+.co-trust {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-soft-sand);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* `.co-page__inner` is a grid, and its children inherit the usual
+   `min-width: auto` floor — so at 320px the form column insisted on 302px
+   inside a 280px track. Same release valve as the shop and product grids. */
+.co-page__inner > * {
+  min-width: 0;
+}

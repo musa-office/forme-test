@@ -1,0 +1,98 @@
+---
+/**
+ * /search
+ *
+ * NEW IN THE PORT. The header's search field submitted `GET /search?q=` and
+ * that route did not exist, so every search ended on a 404 — and
+ * `websiteSchema` advertises the same URL to search engines as the site's
+ * SearchAction, so they were being pointed at it too.
+ *
+ * The link crawler never caught it: it follows `href` attributes, and a form's
+ * `action` is not one. Worth remembering — an automated check only covers the
+ * shapes it was taught to look for.
+ *
+ * Prerendered with every product in the grid; the query filters and reorders
+ * the DOM on the client. See src/lib/behaviors/search.ts for why there is no
+ * search index.
+ */
+import PageLayout from '@/layouts/PageLayout.astro';
+import ProductGrid from '@/components/product/ProductGrid.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { allProducts, categoriesWithCounts } from '@/data/products';
+import '@/styles/pages/shop.css';
+import '@/styles/pages/search.css';
+
+const products = await allProducts();
+const categories = await categoriesWithCounts();
+---
+
+<PageLayout
+  title="Search — Forme"
+  description="Search the collection."
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Search' }]}
+  noindex
+>
+  <section class="search-page">
+    <div class="search-page__inner">
+      <div class="search-page__head">
+        <p class="search-page__eyebrow">Search</p>
+        <h1 class="search-page__title">
+          Find your <em>piece</em>
+        </h1>
+
+        <form class="search-page__form" id="searchForm" role="search">
+          <label class="sr-only" for="searchInput">Search the collection</label>
+          <Icon name="search" size={20} />
+          <input
+            class="search-page__input"
+            id="searchInput"
+            name="q"
+            type="search"
+            placeholder="Try “oak”, “lounge chair”, “bouclé”…"
+            autocomplete="off"
+            autofocus
+          />
+        </form>
+
+        <div class="search-page__meta">
+          {/* Filled by the behaviour; `aria-live` so a screen reader hears the
+              result count change as the query is typed. */}
+          <p class="search-page__count" id="searchCount" aria-live="polite" aria-atomic="true"></p>
+          <p class="search-page__term" id="searchTerm"></p>
+        </div>
+      </div>
+
+      <p class="search-page__prompt" id="searchPrompt" hidden>
+        Everything in the collection is below — start typing to narrow it down.
+      </p>
+
+      <div class="search-page__empty" id="searchEmpty" hidden>
+        <p class="search-page__empty-title">Nothing matched that</p>
+        <p class="search-page__empty-text">
+          Try a shorter word, or browse a category instead. Every piece is made to order, so the edit is small on
+          purpose.
+        </p>
+        <nav class="search-page__suggestions" aria-label="Browse categories">
+          {
+            categories.map((category) => (
+              <a class="search-page__suggestion" href={`/categories/${category.slug}`}>
+                {category.label} <span>{category.count}</span>
+              </a>
+            ))
+          }
+        </nav>
+      </div>
+
+      <ProductGrid
+        products={products}
+        id="searchGrid"
+        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 30vw"
+      />
+    </div>
+  </section>
+</PageLayout>
+
+<script>
+  import { initSearch } from '@/lib/behaviors/search';
+  initSearch();
+</script>

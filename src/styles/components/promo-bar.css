@@ -1,0 +1,93 @@
+/* ============================================================
+   PROMO BAR
+   ============================================================
+   Imported by src/components/layout/PromoBar.astro.
+
+   Six of the seven source files agreed on this; frome-checkout.html alone had
+   an older, simpler version (a centred text block with `padding: 10px`, no
+   flex row, no arrow, and a soft-sand link instead of paper-white). Since the
+   checkout markup carries the same elements as everywhere else, that was drift
+   rather than a deliberate checkout treatment — the majority version wins.
+   ============================================================ */
+
+.promo-bar {
+  background: var(--color-charcoal-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  height: 44px;
+  padding: 0 var(--container-px);
+  position: relative;
+  /* Sits above the sticky header (z-index 100) so it is never overlapped. */
+  z-index: 101;
+}
+
+.promo-bar__text {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.2px;
+  color: var(--color-soft-sand);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.promo-bar__link {
+  color: var(--color-paper-white);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--color-clay-brown);
+  transition: color var(--t-fast);
+
+  /* The link's own text is 15px tall, which is a poor target for a thumb. The
+     padding grows the hit area to the full height of the 44px bar without
+     moving the text, since the bar centres its content. */
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 2px;
+}
+
+.promo-bar__link:hover {
+  color: var(--color-clay-brown);
+}
+
+.promo-bar__arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  color: var(--color-warm-stone);
+  flex-shrink: 0;
+  transition: color var(--t-fast);
+}
+
+.promo-bar__arrow:hover {
+  color: var(--color-paper-white);
+}
+
+.promo-bar__arrow:focus-visible {
+  outline: 2px solid var(--color-clay-brown);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .promo-bar {
+    height: 40px;
+  }
+
+  /* The message is already ellipsised at this width; the arrows would eat the
+     room it needs. */
+  .promo-bar__arrow {
+    display: none;
+  }
+
+  .promo-bar__text {
+    font-size: 12px;
+  }
+}

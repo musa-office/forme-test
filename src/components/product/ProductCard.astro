@@ -1,0 +1,113 @@
+---
+/**
+ * The product card. One component for the homepage grid, the shop grid, the
+ * category and collection pages, and the PDP's related strip — the source had
+ * this markup written out by hand in four files.
+ *
+ * The three hover icons (wishlist, quick view, compare) and the Add-to-Cart
+ * bar are rendered inert here and wired up in M7, when the cart store exists.
+ * They carry the data attributes that store will look for, so M7 adds
+ * behaviour without touching this markup.
+ */
+import type { ThemeProduct } from '@/lib/catalog/types';
+import Img from '@/components/ui/Img.astro';
+import Icon from '@/components/ui/Icon.astro';
+import PriceRow from '@/components/product/PriceRow.astro';
+import Swatches from '@/components/product/Swatches.astro';
+import '@/styles/components/product-card.css';
+
+interface Props {
+  product: ThemeProduct;
+  class?: string;
+  /** Above-the-fold cards should not lazy-load. */
+  loading?: 'lazy' | 'eager';
+  /** Matches the grid the card sits in. */
+  sizes?: string;
+  /** Hide the swatch row where the grid is tight. */
+  showSwatches?: boolean;
+}
+
+const {
+  product,
+  class: className,
+  loading = 'lazy',
+  sizes = '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw',
+  showSwatches = true,
+} = Astro.props;
+
+const image = product.images[0];
+const href = `/products/${product.slug}`;
+
+// The source badged cards "Sale" from hand-written markup, so a card could
+// claim a sale it had no was-price for. It is derived now.
+const badge = product.onSale ? 'Sale' : product.badge;
+
+/** Finishes offered, for the shop sidebar's colour filter to match against. */
+const colours = product.options
+  .filter((group) => group.kind === 'swatch')
+  .flatMap((group) => group.values.map((option) => option.label))
+  .join('|');
+---
+
+{/* The data attributes are what shop-filter.ts reads. The source filtered by
+    lowercasing the visible category label and comparing strings, so renaming
+    a category silently emptied its filter. */}
+<article
+  class:list={['product-card', className]}
+  data-product-slug={product.slug}
+  data-category={product.categorySlug}
+  data-collections={product.collections.join(' ')}
+  data-price={product.price}
+  data-name={product.name}
+  data-sale={product.onSale ? 'true' : 'false'}
+  data-available={product.available ? 'true' : 'false'}
+  data-colours={colours}
+>
+  <div class="product-card__img-wrap">
+    <a href={href} tabindex="-1" aria-hidden="true">
+      <Img filename={image.src} alt={image.alt} loading={loading} widths={[320, 640, 960]} sizes={sizes} />
+    </a>
+    <div class="product-card__overlay" aria-hidden="true"></div>
+
+    {badge && <span class="product-card__sale-badge">{badge}</span>}
+
+    {
+      !product.available && (
+        <span class="product-card__sale-badge product-card__sale-badge--out">Sold out</span>
+      )
+    }
+
+    <div class="product-card__actions" role="group" aria-label={`Actions for ${product.name}`}>
+      <button
+        class="product-card__atc-bar"
+        type="button"
+        data-add-to-cart={product.slug}
+        disabled={!product.available}
+      >
+        {product.available ? 'Add to Cart' : 'Sold out'}
+      </button>
+      <div class="product-card__icon-stack">
+        <button class="product-card__icon-pill" type="button" data-wishlist={product.slug} aria-label={`Save ${product.name} to wishlist`} aria-pressed="false">
+          <Icon name="heart" size={15} />
+        </button>
+        <button class="product-card__icon-pill" type="button" data-quick-view={product.slug} aria-label={`Quick view: ${product.name}`}>
+          <Icon name="eye" size={15} />
+        </button>
+        <button class="product-card__icon-pill" type="button" data-compare={product.slug} aria-label={`Compare ${product.name}`} aria-pressed="false">
+          <Icon name="compare" size={15} />
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <p class="product-card__meta">{product.category}</p>
+  <a href={href} class="product-card__name">{product.name}</a>
+
+  <PriceRow product={product} />
+
+  {showSwatches && <Swatches product={product} />}
+
+  {/* /wishlist adds a Remove control here. Empty everywhere else, so no other
+      grid changes shape. */}
+  <slot />
+</article>

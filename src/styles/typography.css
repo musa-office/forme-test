@@ -1,0 +1,53 @@
+/* ============================================================
+   TYPOGRAPHY
+   ============================================================
+
+   Intentionally small. The source theme declares NO base rules for h1–h6 or
+   p — every heading is styled by its own block (`.hero__title`,
+   `.cover__title`, `.shop-hero__title`, …). That is preserved: type scale
+   lives with each section, not in a global cascade that sections would then
+   have to fight.
+
+   Only genuinely cross-page text helpers belong here.
+   ============================================================ */
+
+/* Used 11 times across four pages. The source had four variants of this rule:
+   font-size 15px on cart/contact vs 16px elsewhere, and a decoration colour of
+   clay-brown (4 files), literal #000000 (homepage) or none at all (shop). The
+   hardcoded black and the missing colour are drift — the token is what the
+   hover state resolves to on every page, so clay-brown at 16px is canonical. */
+.text-link {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-ink-black);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-color: var(--color-clay-brown);
+  transition: color var(--t-fast);
+}
+
+.text-link:hover {
+  color: var(--color-clay-brown);
+}
+
+/* The about and contact copies also carried `display: inline-flex; gap: 8px`
+   to seat a trailing arrow glyph. That is NOT folded into the base rule:
+   inline-flex stops the label wrapping across lines, which would quietly break
+   any long link. Opt in per link instead. */
+.text-link--icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* `.text-link--lt` used to live here, read as "light text for a dark panel"
+   and given the paper colour. It was never on a dark panel: the source
+   declares it in one file, uses it once — the homepage's Material Focus link —
+   and that section is white. So the modifier rendered a near-white link on
+   near-white paper.
+
+   The source set `color: #000000`, which is what `.text-link` already resolves
+   to within a shade, making the modifier a no-op there. It is gone rather than
+   corrected: a modifier that must equal its base is a trap for whoever reads
+   it next. Every `.text-link` in the theme sits on light ground. */

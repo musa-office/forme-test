@@ -1,0 +1,77 @@
+---
+/**
+ * /categories/[slug] — one room or product type.
+ *
+ * New in the port. The source linked to `seating.html`, `tables.html`,
+ * `bedroom.html`, `lighting.html` and `outdoor.html` from the footer and the
+ * header nav; none of those files existed. These are those pages.
+ *
+ * Same grid as /shop without the facet sidebar — the category *is* the filter,
+ * and offering a category checkbox on a category page invites the shopper to
+ * contradict the page they are on.
+ */
+import type { GetStaticPaths } from 'astro';
+import PageLayout from '@/layouts/PageLayout.astro';
+import ProductGrid from '@/components/product/ProductGrid.astro';
+import Img from '@/components/ui/Img.astro';
+import { CATEGORY_HEROES, HERO_FALLBACK } from '@/data/hero-images';
+import { byCategory, categoriesWithCounts } from '@/data/products';
+import type { ThemeProduct } from '@/lib/catalog/types';
+import '@/styles/pages/shop.css';
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  // Only categories that contain something. An empty category page is a dead
+  // end for a shopper and a thin page for a crawler.
+  const categories = await categoriesWithCounts();
+  return Promise.all(
+    categories.map(async (category) => ({
+      params: { slug: category.slug },
+      props: { label: category.label, products: await byCategory(category.slug) },
+    })),
+  );
+};
+
+interface Props {
+  label: string;
+  products: ThemeProduct[];
+}
+
+const { label, products } = Astro.props as Props;
+const hero = CATEGORY_HEROES[Astro.params.slug!] ?? HERO_FALLBACK;
+---
+
+<PageLayout
+  title={`${label} — Forme`}
+  description={`${label} from the Forme edit — ${products.length} pieces chosen for material, proportion and the life lived around them.`}
+  activeNav="Collections"
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Collections', href: '/shop' }, { label }]}
+>
+  <section class="shop-hero">
+    {/* The same treatment as /shop: the section is charcoal-green, the image
+        sits over it at 45% and a bottom gradient carries the text. Without
+        this the page rendered a flat panel. */}
+    <Img
+      class="shop-hero__img"
+      filename={hero.src}
+      alt={hero.alt}
+      loading="eager"
+      fetchpriority="high"
+      widths={[900, 1440, 1920]}
+      sizes="100vw"
+    />
+    <div class="shop-hero__inner">
+      <p class="shop-hero__season reveal">Category</p>
+      <h1 class="shop-hero__title reveal reveal--d1">{label}</h1>
+      <p class="shop-hero__count reveal reveal--d2">
+        {products.length} {products.length === 1 ? 'piece' : 'pieces'} in this category.
+        <a href="/shop" class="text-link">See the whole edit</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="shop-layout">
+    <div class="container">
+      <ProductGrid products={products} id="categoryGrid" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" />
+    </div>
+  </section>
+</PageLayout>

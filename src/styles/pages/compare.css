@@ -1,0 +1,214 @@
+/* ============================================================
+   COMPARE
+   ============================================================
+   /compare — new in the port. The source theme rendered a compare bar that
+   collected products and had no page behind it.
+
+   Written in the theme's register: Cormorant display heading, hairline rules,
+   clay-brown accents.
+   ============================================================ */
+
+.cmp {
+  padding: 96px 0 var(--section-py);
+}
+
+.cmp__head {
+  margin-bottom: 44px;
+}
+
+.cmp__eyebrow {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--color-clay-brown);
+  margin-bottom: 14px;
+}
+
+.cmp__title {
+  font-family: var(--font-heading);
+  font-size: clamp(40px, 5.5vw, 62px);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -1.4px;
+  color: var(--color-ink-black);
+}
+
+.cmp__count {
+  margin-top: 12px;
+  font-size: 15px;
+  color: var(--color-warm-stone);
+}
+
+/* ── Empty state ─────────────────────────────────────────────────────── */
+.cmp__empty {
+  padding: 64px 0;
+  max-width: 460px;
+}
+
+.cmp__empty-title {
+  font-family: var(--font-heading);
+  font-size: 30px;
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+
+.cmp__empty-text {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--color-olive-gray);
+  margin-bottom: 26px;
+}
+
+/* ── Table ───────────────────────────────────────────────────────────── */
+
+/* Four columns of specs do not fit a phone, and squeezing them makes the table
+   unreadable rather than smaller. It scrolls sideways inside this wrapper
+   instead, so the page itself never scrolls horizontally. */
+.cmp__scroll {
+  overflow-x: auto;
+  /* Room for the focus ring on the remove buttons. */
+  padding-bottom: 8px;
+}
+
+.cmp__table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  text-align: left;
+  /* Fixed layout, so every product column is the same width. With auto layout
+     the columns size to their content, and a square thumbnail in a wider
+     column is taller than one in a narrow column — the images came out
+     visibly mismatched. */
+  table-layout: fixed;
+}
+
+/* One label column plus four equal product columns, whatever the count. */
+.cmp__table col {
+  width: calc((100% - 168px) / 4);
+}
+
+.cmp__table th[scope='row'] {
+  width: 168px;
+  padding: 16px 20px 16px 0;
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--color-warm-stone);
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.cmp__table td {
+  padding: 16px 20px 16px 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--color-ink-black);
+  vertical-align: top;
+  min-width: 180px;
+}
+
+.cmp__row {
+  border-bottom: 1px solid var(--color-soft-sand);
+}
+
+.cmp__row--media {
+  border-bottom: 1px solid var(--color-ink-black);
+}
+
+.cmp__row--media td {
+  padding-bottom: 24px;
+}
+
+.cmp__thumb {
+  display: block;
+  aspect-ratio: 1;
+  background: var(--color-soft-sand);
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.cmp__thumb img {
+  transition: transform var(--t-med);
+}
+
+.cmp__thumb:hover img {
+  transform: scale(1.03);
+}
+
+.cmp__name {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--color-ink-black);
+}
+
+.cmp__name:hover {
+  color: var(--color-clay-brown);
+}
+
+.cmp__remove {
+  margin-top: 10px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--color-warm-stone);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color var(--t-fast);
+}
+
+.cmp__remove:hover {
+  color: var(--color-clay-brown);
+}
+
+.cmp__remove:focus-visible {
+  outline: 2px solid var(--color-clay-brown);
+  outline-offset: 2px;
+}
+
+.cmp__price {
+  font-weight: 600;
+}
+
+.cmp__was {
+  color: var(--color-warm-stone);
+  font-size: 14px;
+}
+
+/* A product with no value for a row. Shown rather than dropping the row,
+   because a row that vanishes for everyone hides a real difference between
+   the pieces — which is the only thing this page is for. */
+.cmp__none {
+  color: var(--color-warm-stone);
+}
+
+.cmp__actions {
+  margin-top: 36px;
+  padding-top: 26px;
+  border-top: 1px solid var(--color-warm-stone);
+}
+
+@media (max-width: 640px) {
+  .cmp {
+    padding: 64px 0 var(--section-py);
+  }
+
+  .cmp__table th[scope='row'] {
+    width: 128px;
+  }
+}
+
+.cmp__col-label {
+  width: 168px;
+}
+
+@media (max-width: 640px) {
+  .cmp__col-label {
+    width: 128px;
+  }
+}

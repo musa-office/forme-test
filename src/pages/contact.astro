@@ -1,0 +1,268 @@
+---
+/**
+ * /contact — ported from frome-contact.html.
+ *
+ * `bodyClass="page-contact"` applies this page's two token overrides (pure
+ * white paper, grey warm-stone), which the source declared as a second :root
+ * block. See src/styles/tokens.css.
+ */
+import PageLayout from '@/layouts/PageLayout.astro';
+import Img from '@/components/ui/Img.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { CONTACT_DETAILS, CONTACT_SUBJECTS, OFFICES } from '@/data/offices';
+import { FAQS } from '@/data/faqs';
+import JsonLd from '@/components/seo/JsonLd.astro';
+import { breadcrumbSchema, faqSchema } from '@/lib/seo/schema';
+import { SOCIAL_LINKS } from '@/config/site';
+import '@/styles/pages/contact.css';
+
+// The accordion is laid out in two columns; the source split it down the
+// middle rather than alternating, so odd counts weight the left column.
+const half = Math.ceil(FAQS.length / 2);
+const faqColumns = [FAQS.slice(0, half), FAQS.slice(half)];
+---
+
+<PageLayout
+  title="Contact — Forme"
+  description="Tell us about the space, the pieces you love, or the question on your mind. Studios in London, Copenhagen, New York and Milan."
+  bodyClass="page-contact"
+  activeNav="About"
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Contact' }]}
+>
+  {/* The FAQ is data, so the answers on the page and the answers Google sees
+      are the same objects — they cannot drift apart. */}
+  <JsonLd
+    schema={[faqSchema(FAQS), breadcrumbSchema([{ label: 'Home', href: '/' }, { label: 'Contact' }], Astro.site)]}
+  />
+
+  <section class="ct-hero">
+    <div class="container">
+      {/* Inline rather than an `Icon` entry: this is a two-tone brand mark with
+          its own fills, not a stroke glyph, and it is used exactly once. The
+          port had stood an arrow-right in its place. */}
+      <span class="ct-hero__mark" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
+          <path d="M5 5h11v11H5z" fill="var(--color-ink-black)" />
+          <path d="M16 16 29 5v11H18z" fill="var(--color-clay-brown)" />
+        </svg>
+      </span>
+      <div class="ct-hero__inner">
+        <span class="ct-hero__pill ct-hero__pill--l reveal">
+          <span class="ct-hero__pill-dot" aria-hidden="true"></span> Say hello
+        </span>
+        <span class="ct-hero__pill ct-hero__pill--r reveal reveal--d2">We reply in 24h</span>
+        <h1 class="ct-hero__title reveal">Let's make a room<br />worth <em>coming home to.</em></h1>
+        <p class="ct-hero__lead reveal reveal--d1">
+          Tell us about the space, the pieces you love, or the question on your mind. Real people from the studio,
+          considered replies never an automated loop.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ct-contact">
+    <div class="container">
+      <div class="ct-contact__grid">
+        <div class="ct-contact__info reveal">
+          <span class="ct-contact__info-eyebrow">Get in touch</span>
+          <h2 class="ct-contact__title">Success starts with a simple hello — <em>let's talk.</em></h2>
+
+          <div class="ct-contact__details">
+            {
+              CONTACT_DETAILS.map((detail) => (
+                <div class="ct-detail">
+                  <div class="ct-detail__k">{detail.label}</div>
+                  <div class="ct-detail__v">
+                    {detail.lines.map((line, i) => (
+                      <>
+                        {i > 0 && <br />}
+                        {line.href ? <a href={line.href}>{line.text}</a> : line.text}
+                      </>
+                    ))}
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+
+          <div class="ct-contact__social">
+            <div class="ct-detail__k">Find us elsewhere</div>
+            <div class="ct-contact__social-row">
+              {
+                SOCIAL_LINKS.map((social) => (
+                  <a
+                    class="ct-social-link"
+                    href={social.href}
+                    aria-label={social.label}
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    <Icon name={social.icon} size={18} />
+                  </a>
+                ))
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="ct-contact__form reveal reveal--d1">
+          <div class="ct-contact__form-head">
+            <h3 class="ct-contact__form-title">Send us a message</h3>
+            <p class="ct-contact__form-sub">
+              Fill in the form and the right person will reply, usually within a day.
+            </p>
+          </div>
+
+          <form id="ctForm" novalidate>
+            <div class="ct-form__row">
+              <div class="ct-field">
+                <label for="ct-name">Name <span class="req">*</span></label>
+                <input
+                  class="ct-input"
+                  type="text"
+                  id="ct-name"
+                  name="name"
+                  placeholder="Your name"
+                  autocomplete="name"
+                  required
+                />
+              </div>
+              <div class="ct-field">
+                <label for="ct-email">Email <span class="req">*</span></label>
+                <input
+                  class="ct-input"
+                  type="email"
+                  id="ct-email"
+                  name="email"
+                  placeholder="Your email"
+                  autocomplete="email"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="ct-form__row">
+              <div class="ct-field">
+                <label for="ct-phone">Phone</label>
+                <input
+                  class="ct-input"
+                  type="tel"
+                  id="ct-phone"
+                  name="phone"
+                  placeholder="Phone no"
+                  autocomplete="tel"
+                />
+              </div>
+              <div class="ct-field">
+                <label for="ct-subject">Service <span class="req">*</span></label>
+                <div class="ct-select-wrap">
+                  <select class="ct-select" id="ct-subject" name="subject" required>
+                    <option value="" disabled selected>Select your service</option>
+                    {CONTACT_SUBJECTS.map((s) => <option value={s.value}>{s.label}</option>)}
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="ct-field">
+              <label for="ct-message">Message <span class="req">*</span></label>
+              <textarea
+                class="ct-textarea"
+                id="ct-message"
+                name="message"
+                placeholder="Tell us about the room, the pieces you're drawn to, or the question on your mind…"
+                required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn--primary btn--full ct-form__btn">Submit message</button>
+
+            <div class="ct-form__success" id="ctSuccess" role="status">
+              Thank you — your message is on its way. We'll be in touch shortly.
+            </div>
+            {/* Not in the source: it always claimed success. Needed once a real
+                endpoint can fail. */}
+            <div class="ct-form__error" id="ctError" role="alert"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ct-offices">
+    <div class="container">
+      <div class="ct-offices__head">
+        <div>
+          <span class="eyebrow"><span class="eyebrow__num"></span> Where to find us</span>
+          <h2 class="ct-offices__title">Our studios &amp; <em>showrooms.</em></h2>
+        </div>
+      </div>
+
+      <div class="ct-offices__grid">
+        {
+          OFFICES.map((office, i) => (
+            <article class:list={['ct-office', 'reveal', i > 0 && `reveal--d${Math.min(i, 3)}`]}>
+              <div class="ct-office__img">
+                <Img filename={office.image} alt={office.imageAlt} widths={[260, 520, 780]} sizes="(max-width: 768px) 100vw, 25vw" />
+              </div>
+              <div class="ct-office__body">
+                <h3 class="ct-office__city">{office.city}</h3>
+                <div class="ct-office__country">{office.country}</div>
+                <p class="ct-office__addr">
+                  {office.address.map((line, j) => (
+                    <>
+                      {j > 0 && <br />}
+                      {line}
+                    </>
+                  ))}
+                </p>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="ct-faq" id="faq">
+    <div class="container">
+      <div class="ct-faq__head reveal">
+        <span class="eyebrow"><span class="eyebrow__num"></span> Frequently asked questions</span>
+        <h2 class="ct-faq__title">Reliable and responsive <em>customer support.</em></h2>
+      </div>
+
+      <div class="ct-faq__cols reveal reveal--d1">
+        {
+          faqColumns.map((column) => (
+            <div class="ct-faq__col">
+              {column.map((faq) => (
+                <div class="ct-faq-item">
+                  <button class="ct-faq-item__q" type="button" aria-expanded="false">
+                    <span class="ct-faq-item__q-text">{faq.question}</span>
+                    <span class="ct-faq-item__icon" aria-hidden="true">
+                      <Icon name="chevron-right" size={16} />
+                    </span>
+                  </button>
+                  <div class="ct-faq-item__a">
+                    <div class="ct-faq-item__a-inner">{faq.answer}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</PageLayout>
+
+<script>
+  import { initAccordion } from '@/lib/behaviors/accordion';
+  import { initContactForm } from '@/lib/behaviors/contact-form';
+
+  initAccordion({
+    item: '.ct-faq-item',
+    trigger: '.ct-faq-item__q',
+    panel: '.ct-faq-item__a',
+  });
+  initContactForm();
+</script>

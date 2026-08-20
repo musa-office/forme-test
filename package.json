@@ -1,0 +1,81 @@
+{
+  "name": "forme",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Forme — an editorial furniture eCommerce Astro theme with a local product catalog, client cart, and Stripe Embedded Checkout.",
+  "keywords": [
+    "astro",
+    "theme",
+    "furniture",
+    "interior",
+    "ecommerce",
+    "stripe",
+    "shop",
+    "editorial",
+    "template"
+  ],
+  "author": {
+    "name": "Aslam Hasib",
+    "email": "hello@hasthemes.com",
+    "url": "#"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "homepage": "#",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Brandbes-Astro-Themes/forme.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Brandbes-Astro-Themes/forme/issues",
+    "email": "support@hasthemes.com"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "build:cloudflare": "astro build",
+    "build:node": "astro build",
+    "build:vercel": "astro build",
+    "build:netlify": "astro build",
+    "start:node": "node ./dist/server/entry.mjs",
+    "preview": "astro preview",
+    "astro": "astro",
+    "check": "astro check",
+    "release:patch": "npm version patch -m \"chore: release %s\" && git push && git push --tags",
+    "release:minor": "npm version minor -m \"chore: release %s\" && git push && git push --tags",
+    "release:major": "npm version major -m \"chore: release %s\" && git push && git push --tags",
+    "check:links": "node scripts/check-links.mjs",
+    "check:pages": "node scripts/audit-pages.mjs",
+    "verify": "astro check && node scripts/check-classes.mjs && astro build",
+    "check:classes": "node scripts/check-classes.mjs",
+    "check:bindings": "node scripts/check-bindings.mjs",
+    "check:all": "npm run check && npm run check:classes && npm run check:bindings && npm run check:icons && npm run check:nesting && npm run check:states",
+    "check:icons": "node scripts/check-icons.mjs",
+    "check:mobile": "node scripts/check-mobile.mjs",
+    "check:nesting": "node scripts/check-nesting.mjs",
+    "check:states": "node scripts/check-state-classes.mjs"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^14.1.2",
+    "@astrojs/markdown-remark": "^7.2.2",
+    "@astrojs/netlify": "^8.1.1",
+    "@astrojs/node": "^11.0.2",
+    "@astrojs/vercel": "^11.0.2",
+    "@stripe/stripe-js": "^9.13.0",
+    "@tailwindcss/vite": "4.2.4",
+    "astro": "^7.1.1",
+    "stripe": "^22.5.0",
+    "tailwindcss": "4.2.4"
+  },
+  "overrides": {
+    "vite": "^8.0.13"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.9",
+    "@astrojs/sitemap": "^3.7.3",
+    "playwright": "^1.62.1",
+    "typescript": "^5.0.0"
+  }
+}

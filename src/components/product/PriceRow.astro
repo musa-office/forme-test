@@ -1,0 +1,46 @@
+---
+/**
+ * Price display for a product, on a card or in a drawer.
+ *
+ * One component so a sale price never renders differently on two surfaces —
+ * the source had `__price-reg`, `__price-sale` and `__price-was` spans written
+ * by hand in four files, and the regular-price rule was only ever *styled* on
+ * the shop page (see product-card.css).
+ *
+ * The discount percentage is computed from the two amounts rather than
+ * authored, so it cannot contradict them.
+ */
+import { formatMoney } from '@/lib/money';
+import type { ThemeProduct } from '@/lib/catalog/types';
+
+interface Props {
+  product: Pick<ThemeProduct, 'price' | 'compareAtPrice' | 'onSale' | 'discountPercent'>;
+  /** Adds a "−17%" chip after the struck-through price. */
+  showDiscount?: boolean;
+  class?: string;
+}
+
+const { product, showDiscount = false, class: className } = Astro.props;
+---
+
+<div class:list={['product-card__price-row', className]}>
+  {
+    product.onSale && product.compareAtPrice !== undefined ? (
+      <>
+        <span class="product-card__price-sale">{formatMoney(product.price)}</span>
+        <span class="product-card__price-was">
+          {/* Read out as "was €1,780" rather than as a bare number next to the
+              current price, which is how a struck-through span announces
+              itself otherwise. */}
+          <span class="sr-only">Was </span>
+          {formatMoney(product.compareAtPrice)}
+        </span>
+        {showDiscount && product.discountPercent > 0 && (
+          <span class="product-card__price-off">−{product.discountPercent}%</span>
+        )}
+      </>
+    ) : (
+      <span class="product-card__price-reg">{formatMoney(product.price)}</span>
+    )
+  }
+</div>

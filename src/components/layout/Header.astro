@@ -1,0 +1,149 @@
+---
+/**
+ * Sticky site header. One component replaces the seven hand-maintained copies.
+ *
+ * The five markup variants in the source came down to three real differences:
+ *   1. which nav link carried `--active`  → derived from the URL, overridable
+ *   2. the cart badge count               → owned by the cart store (M7)
+ *   3. whether the icons actually did anything
+ *
+ * On (3), the source only wired the search / account / cart panels on the
+ * homepage and about pages; the other five shipped inert `<button>`s that
+ * looked identical and did nothing. Every page now gets the working controls,
+ * because a cart drawer that opens on two pages out of seven is not a
+ * shippable storefront. The panels themselves live in <SiteOverlays>.
+ *
+ * ARIA had drifted too — `aria-expanded` on the menu button was missing from
+ * checkout, `aria-live` on the badge from checkout and shop. The complete set
+ * is applied everywhere here.
+ */
+import { MAIN_NAV, SITE, type NavLink } from '@/config/site';
+import { isActiveNav } from '@/lib/nav';
+import Icon from '@/components/ui/Icon.astro';
+import AccountDrop from '@/components/layout/AccountDrop.astro';
+import '@/styles/components/header.css';
+
+interface Props {
+  /** Force the active nav item; otherwise it is matched against the URL. */
+  activeNav?: string;
+}
+
+const { activeNav } = Astro.props;
+const path = Astro.url.pathname;
+const isActive = (link: NavLink) => isActiveNav(link, path, activeNav);
+---
+
+<header class="header" role="banner">
+  <div class="header__inner">
+    <a href="/" class="header__logo" aria-label={`${SITE.name} — home`}>{SITE.name}</a>
+
+    <nav class="header__nav" aria-label="Main navigation">
+      {
+        MAIN_NAV.map((link) => (
+          <a
+            href={link.href}
+            class:list={['header__nav-link', isActive(link) && 'header__nav-link--active']}
+            aria-current={isActive(link) ? 'page' : undefined}
+          >
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="header__icons">
+      <button
+        class="header__icon-btn"
+        type="button"
+        id="ediSearchTrigger"
+        aria-label="Search"
+        aria-expanded="false"
+        aria-controls="ediSearch"
+      >
+        <Icon name="search" />
+      </button>
+
+      {/* The dropdown is positioned against this wrapper, so it has to live
+          here rather than in <SiteOverlays> with the other panels. */}
+      <div class="edi-account-wrap">
+        <button
+          class="header__icon-btn"
+          type="button"
+          id="ediAccountTrigger"
+          aria-label="Account"
+          aria-expanded="false"
+          aria-haspopup="dialog"
+          aria-controls="ediAccountDrop"
+        >
+          <Icon name="account" />
+        </button>
+        <AccountDrop />
+      </div>
+
+      {/* Wishlist.
+          NOT IN THE SOURCE HEADER, and hidden until the list has something in
+          it — so the default header is byte-for-byte the three icons the theme
+          was designed with, and a fourth appears only once it has a purpose.
+
+          It is here because the feature was otherwise unreachable: saving a
+          piece worked, and the only route to the saved list was buried in the
+          account dropdown. A collect action with no visible collection is a
+          dead end. */}
+      <a
+        class="header__icon-btn header__icon-btn--wishlist"
+        href="/wishlist"
+        id="ediWishlistLink"
+        aria-label="Wishlist"
+        hidden
+      >
+        <Icon name="heart" />
+        <span class="header__cart-badge" id="ediWishlistBadge" aria-live="polite"></span>
+      </a>
+
+      <button
+        class="header__icon-btn"
+        type="button"
+        id="ediCartTrigger"
+        aria-label="Cart"
+        aria-expanded="false"
+        aria-controls="ediCart"
+      >
+        <Icon name="cart" />
+        {/* Rendered empty and hidden. The cart store fills it on mount (M7) —
+            server-rendering a count would bake one visitor's cart into the
+            CDN copy every other visitor receives. */}
+        <span class="header__cart-badge" id="ediCartBadge" aria-live="polite" hidden></span>
+      </button>
+
+      <button
+        class="header__menu-btn"
+        type="button"
+        id="ediMenuTrigger"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="ediMobileNav"
+      >
+        <Icon name="menu" size={22} />
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  import { initStickyHeader } from '@/lib/behaviors/sticky-header';
+  import { wishlist } from '@/lib/cart/collections-store';
+
+  initStickyHeader();
+
+  // Reveal the wishlist link once there is a wishlist, and keep its count in
+  // step across tabs — the store already broadcasts storage changes.
+  const link = document.getElementById('ediWishlistLink');
+  const badge = document.getElementById('ediWishlistBadge');
+  if (link && badge) {
+    wishlist.subscribe((slugs) => {
+      link.hidden = slugs.length === 0;
+      badge.textContent = String(slugs.length);
+      link.setAttribute('aria-label', `Wishlist — ${slugs.length} saved`);
+    });
+  }
+</script>

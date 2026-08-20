@@ -1,0 +1,126 @@
+/* ============================================================
+   BUTTONS
+   ============================================================
+   `.btn` and its modifiers are used 73 times across the theme.
+   ============================================================ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  /* Present on cart/contact/checkout, missing on the other four. Folded in:
+     an inline-flex button shrink-wraps its content, so this is inert until the
+     button is stretched — which is precisely the `.btn--full` case, where
+     centring is what every page wanted anyway. */
+  justify-content: center;
+  gap: 10px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  line-height: 1;
+  /* Six of seven files used 16px 30px; frome-checkout.html alone had 16px 32px.
+     Use `.btn--lg` for a genuinely larger button. */
+  padding: 16px 30px;
+  border: 1px solid transparent;
+  transition:
+    background var(--t-fast),
+    color var(--t-fast),
+    border-color var(--t-fast);
+  cursor: pointer;
+}
+
+/* Keyboard focus ring — identical in six files, and the one accessibility
+   affordance the theme already had. Do not drop it. */
+.btn:focus-visible {
+  outline: 2px solid var(--color-clay-brown);
+  outline-offset: 3px;
+}
+
+.btn--primary {
+  background: var(--color-ink-black);
+  color: var(--color-paper-white);
+  border-color: var(--color-ink-black);
+}
+
+.btn--primary:hover {
+  background: var(--color-clay-brown);
+  border-color: var(--color-clay-brown);
+}
+
+.btn--secondary {
+  background: transparent;
+  color: var(--color-ink-black);
+  border-color: var(--color-ink-black);
+}
+
+.btn--secondary:hover {
+  background: var(--color-soft-sand);
+}
+
+.btn--clay {
+  background: var(--color-clay-brown);
+  color: var(--color-paper-white);
+  border-color: var(--color-clay-brown);
+}
+
+.btn--clay:hover {
+  background: #8a4f31;
+  border-color: #8a4f31;
+}
+
+/* On dark backgrounds. The source's two versions differed in border alpha
+   (0.5 vs 0.35) and hover (clay-brown fill vs a translucent wash). The class
+   is used exactly once in the whole theme — on the homepage — so the homepage
+   values are canonical and the cart/contact copies were unreachable. */
+.btn--ghost-lt {
+  background: transparent;
+  color: var(--color-paper-white);
+  border-color: rgba(247, 243, 236, 0.5);
+}
+
+.btn--ghost-lt:hover {
+  background: var(--color-clay-brown);
+  border-color: var(--color-clay-brown);
+}
+
+/* `justify-content` now lives on `.btn`, so this is just the width. */
+/* A disabled `.btn` had no treatment at all, so the PDP's Add-to-Cart on a
+   sold-out product looked exactly like a working one and simply did nothing on
+   click. `.product-card__atc-bar:disabled` already did this; the shared button
+   never got the same rule.
+
+   Found by the style guide, which renders one of every state side by side —
+   which is the argument for having the page. */
+.btn:disabled,
+.btn[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+
+/* Nothing should react to a pointer it is refusing. */
+.btn:disabled:hover,
+.btn[aria-disabled='true']:hover {
+  background: inherit;
+  color: inherit;
+}
+
+.btn--full {
+  width: 100%;
+}
+
+.btn--lg {
+  padding: 18px 40px;
+  font-size: 17px;
+}
+
+.btn--pill {
+  border-radius: 999px;
+  height: 54px;
+  padding: 0 32px;
+}
+
+/* NOTE: frome-cart.html gave `.btn--clay` an extra `font-weight: 700` on top of
+   the base 600. That is a no-op in this theme — Satoshi ships no 600 cut, so
+   600 and 700 resolve to the same Bold face. See docs/ASSETS.md. It is dropped
+   rather than carried, because carrying it implies a weight difference that
+   cannot render. */

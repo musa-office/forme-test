@@ -1,0 +1,46 @@
+---
+/**
+ * Breadcrumb trail. Present on four of the seven source pages.
+ *
+ * Emitted as an ordered list inside a labelled <nav> — the source used a flat
+ * row of <span>s, which gives a screen reader no structure to announce. The
+ * visual result is identical because `.breadcrumb__inner` is a flex row and
+ * `base.css` strips list styling.
+ *
+ * The separator is decorative and hidden from assistive tech; the final crumb
+ * carries `aria-current="page"` instead of being a link.
+ */
+import '@/styles/components/breadcrumb.css';
+
+export interface Crumb {
+  label: string;
+  /** Omit on the last crumb — the current page is not a link. */
+  href?: string;
+}
+
+interface Props {
+  items: Crumb[];
+}
+
+const { items } = Astro.props;
+---
+
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb__inner">
+    {
+      items.map((item, i) => {
+        const isLast = i === items.length - 1;
+        return (
+          <li class:list={['breadcrumb__item', isLast && 'breadcrumb__item--current']}>
+            {item.href && !isLast ? <a href={item.href}>{item.label}</a> : <span aria-current="page">{item.label}</span>}
+            {!isLast && (
+              <span class="breadcrumb__sep" aria-hidden="true">
+                ·
+              </span>
+            )}
+          </li>
+        );
+      })
+    }
+  </ol>
+</nav>

@@ -1,0 +1,44 @@
+---
+/**
+ * The 404 body, shared by two routes that both have to render it.
+ *
+ * `404.astro` is what a static host serves for a missing file. `[...legacy].astro`
+ * is what answers on the server when a path matches no route — including the
+ * old `.html` URLs it redirects. Neither can cover the other, and a second copy
+ * of this markup would be a second copy to keep in step.
+ */
+import PageLayout from '@/layouts/PageLayout.astro';
+import '@/styles/pages/error.css';
+
+const SUGGESTIONS = [
+  { label: 'Browse the collection', href: '/shop' },
+  { label: 'Read the journal', href: '/journal' },
+  { label: 'About the studio', href: '/about' },
+  { label: 'Get in touch', href: '/contact' },
+];
+---
+
+<PageLayout title="Page not found — Forme" description="The page you were looking for is no longer here." noindex>
+  <section class="err">
+    <div class="container err__layout">
+      <div class="err__inner">
+        <h1 class="err__title">This page has been <em>put away</em></h1>
+        <p class="err__lead">
+          The address you followed does not lead anywhere — the piece may have been retired from the edit, or the link
+          may simply be out of date.
+        </p>
+
+        <div class="err__actions">
+          <a href="/" class="btn btn--primary">Back to the edit</a>
+          <a href="/contact" class="btn btn--secondary">Tell us what broke</a>
+        </div>
+
+        <nav class="err__links" aria-label="Suggested pages">
+          {SUGGESTIONS.map((item) => <a href={item.href} class="err__link">{item.label}</a>)}
+        </nav>
+      </div>
+
+      <p class="err__code" aria-hidden="true">404</p>
+    </div>
+  </section>
+</PageLayout>

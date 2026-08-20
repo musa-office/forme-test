@@ -1,0 +1,226 @@
+---
+/**
+ * /compare
+ *
+ * The destination the compare bar never had. The source rendered that bar,
+ * collected up to four products into it, and offered exactly one action —
+ * "Clear". Nothing anywhere showed the comparison.
+ *
+ * Prerendered with the full comparison dataset embedded as JSON, and the table
+ * built on the client from whatever is in localStorage. That is deliberate:
+ * the selection is per-browser, so it cannot be server-rendered, and the
+ * alternative (fetching specs per product) would mean four round-trips before
+ * anything appears. Nineteen products of spec data is a few kilobytes.
+ */
+import PageLayout from '@/layouts/PageLayout.astro';
+import { allProducts } from '@/data/products';
+import { getImageUrl } from '@/lib/assets';
+import '@/styles/pages/compare.css';
+
+const products = await allProducts();
+
+/**
+ * Every row the table can show, flattened per product.
+ *
+ * Specs vary between products — one lists "Cushion Fill", another does not —
+ * so the row set is the union, and a product missing a row shows an em dash
+ * rather than the row disappearing for everyone.
+ */
+const dataset = products.map((product) => ({
+  slug: product.slug,
+  name: product.name,
+  category: product.category,
+  price: product.price,
+  compareAtPrice: product.compareAtPrice ?? null,
+  image: getImageUrl(product.images[0].src),
+  imageAlt: product.images[0].alt,
+  url: `/products/${product.slug}`,
+  available: product.available,
+  leadTime: product.leadTime ?? null,
+  specs: Object.fromEntries(product.specs.map((spec) => [spec.label, spec.value])),
+  dimensions: Object.fromEntries(
+    product.dimensions.map((dimension) => [dimension.label, `${dimension.value} ${dimension.unit}`]),
+  ),
+  finishes: product.options
+    .filter((group) => group.kind === 'swatch')
+    .flatMap((group) => group.values.map((option) => option.label)),
+}));
+---
+
+<PageLayout
+  title="Compare — Forme"
+  description="Compare pieces side by side."
+  activeNav="Collections"
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Compare' }]}
+>
+  <section class="cmp">
+    <div class="container">
+      <div class="cmp__head">
+        <p class="cmp__eyebrow">Side by side</p>
+        <h1 class="cmp__title">Compare</h1>
+        <p class="cmp__count" id="cmpCount"></p>
+      </div>
+
+      <div class="cmp__empty" id="cmpEmpty" hidden>
+        <p class="cmp__empty-title">Nothing to compare yet</p>
+        <p class="cmp__empty-text">
+          Add up to four pieces using the compare button on any product card, then return here.
+        </p>
+        <a class="btn btn--primary" href="/shop">Browse the collection</a>
+      </div>
+
+      <div class="cmp__scroll" id="cmpScroll" hidden>
+        <table class="cmp__table" id="cmpTable"></table>
+      </div>
+
+      <div class="cmp__actions" id="cmpActions" hidden>
+        <button class="text-link" type="button" id="cmpClear">Clear comparison</button>
+      </div>
+    </div>
+  </section>
+
+  {/* Not `define:vars` — that injects the JSON into a JS string and re-parses
+      it. A typed script tag keeps it as data the browser parses once. */}
+  <script type="application/json" id="cmpData" is:inline set:html={JSON.stringify(dataset)} />
+</PageLayout>
+
+<script>
+  import { compare } from '@/lib/cart/collections-store';
+  import { formatMoney } from '@/lib/money';
+
+  interface Entry {
+    slug: string;
+    name: string;
+    category: string;
+    price: number;
+    compareAtPrice: number | null;
+    image: string;
+    imageAlt: string;
+    url: string;
+    available: boolean;
+    leadTime: string | null;
+    specs: Record<string, string>;
+    dimensions: Record<string, string>;
+    finishes: string[];
+  }
+
+  const raw = document.getElementById('cmpData')?.textContent ?? '[]';
+  const catalog = new Map<string, Entry>((JSON.parse(raw) as Entry[]).map((e) => [e.slug, e]));
+
+  const table = document.getElementById('cmpTable') as HTMLTableElement | null;
+  const scroll = document.getElementById('cmpScroll');
+  const empty = document.getElementById('cmpEmpty');
+  const actions = document.getElementById('cmpActions');
+  const count = document.getElementById('cmpCount');
+
+  const escape = (value: string) =>
+    value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  function render(slugs: string[]): void {
+    // A slug can outlive the product it points at — a list saved before the
+    // catalog changed must not render a blank column.
+    const entries = slugs.map((slug) => catalog.get(slug)).filter((e): e is Entry => Boolean(e));
+
+    const hasAny = entries.length > 0;
+    if (scroll) scroll.hidden = !hasAny;
+    if (empty) empty.hidden = hasAny;
+    if (actions) actions.hidden = !hasAny;
+    if (count) count.textContent = hasAny ? `${entries.length} of 4 selected` : '';
+    if (!hasAny || !table) return;
+
+    // The union of every spec and dimension label present, in first-seen order,
+    // so a row exists whenever any product has a value for it.
+    //
+    // Labels that duplicate a fixed row are dropped: products carry specs
+    // called "Category" and "Lead Time" of their own, and showing those beside
+    // the rows above produced two "Category" rows with different answers
+    // ("Seating" and "Lounge Seating"), which is worse than either alone.
+    const FIXED = new Set(['price', 'category', 'availability', 'lead time', 'finishes']);
+    const isFixed = (label: string) => FIXED.has(label.trim().toLowerCase());
+
+    const specRows = [...new Set(entries.flatMap((e) => Object.keys(e.specs)))].filter((l) => !isFixed(l));
+    const dimensionRows = [...new Set(entries.flatMap((e) => Object.keys(e.dimensions)))].filter(
+      (l) => !isFixed(l),
+    );
+
+    const cell = (value: string | null | undefined) =>
+      `<td>${value ? escape(value) : '<span class="cmp__none">—</span>'}</td>`;
+
+    // A colgroup is what makes `table-layout: fixed` share the width evenly;
+    // without it the first column takes its declared 168px and the rest split
+    // whatever is left according to content.
+    const cols = `<colgroup><col class="cmp__col-label" />${entries
+      .map(() => '<col />')
+      .join('')}</colgroup>`;
+
+    const rows: string[] = [];
+
+    rows.push(`<tr class="cmp__row cmp__row--media">
+      <th scope="row"><span class="sr-only">Product</span></th>
+      ${entries
+        .map(
+          (e) => `<td>
+            <a class="cmp__thumb" href="${e.url}">
+              <img src="${escape(e.image)}" alt="${escape(e.imageAlt)}" loading="lazy" />
+            </a>
+            <a class="cmp__name" href="${e.url}">${escape(e.name)}</a>
+            <button class="cmp__remove" type="button" data-remove="${escape(e.slug)}">Remove</button>
+          </td>`,
+        )
+        .join('')}
+    </tr>`);
+
+    rows.push(`<tr class="cmp__row"><th scope="row">Price</th>${entries
+      .map(
+        (e) =>
+          `<td><span class="cmp__price">${formatMoney(e.price)}</span>${
+            e.compareAtPrice ? ` <s class="cmp__was">${formatMoney(e.compareAtPrice)}</s>` : ''
+          }</td>`,
+      )
+      .join('')}</tr>`);
+
+    rows.push(
+      `<tr class="cmp__row"><th scope="row">Category</th>${entries.map((e) => cell(e.category)).join('')}</tr>`,
+    );
+    rows.push(
+      `<tr class="cmp__row"><th scope="row">Availability</th>${entries
+        .map((e) => cell(e.available ? 'In stock' : 'Unavailable'))
+        .join('')}</tr>`,
+    );
+    rows.push(
+      `<tr class="cmp__row"><th scope="row">Lead time</th>${entries.map((e) => cell(e.leadTime)).join('')}</tr>`,
+    );
+
+    for (const label of specRows) {
+      rows.push(
+        `<tr class="cmp__row"><th scope="row">${escape(label)}</th>${entries
+          .map((e) => cell(e.specs[label]))
+          .join('')}</tr>`,
+      );
+    }
+    for (const label of dimensionRows) {
+      rows.push(
+        `<tr class="cmp__row"><th scope="row">${escape(label)}</th>${entries
+          .map((e) => cell(e.dimensions[label]))
+          .join('')}</tr>`,
+      );
+    }
+
+    rows.push(
+      `<tr class="cmp__row"><th scope="row">Finishes</th>${entries
+        .map((e) => cell(e.finishes.join(', ')))
+        .join('')}</tr>`,
+    );
+
+    table.innerHTML = cols + rows.join('');
+  }
+
+  compare.subscribe(render);
+
+  table?.addEventListener('click', (event) => {
+    const slug = (event.target as HTMLElement).closest<HTMLElement>('[data-remove]')?.dataset.remove;
+    if (slug) compare.remove(slug);
+  });
+
+  document.getElementById('cmpClear')?.addEventListener('click', () => compare.clear());
+</script>

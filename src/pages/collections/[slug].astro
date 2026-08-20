@@ -1,0 +1,85 @@
+---
+/**
+ * /collections/[slug] — editorial groupings rather than product types.
+ *
+ * New in the port, and the destination for several links the source left
+ * dangling: `the-edit.html`, `new.html`, `rooms.html`, `materials.html` and
+ * `collections.html` from the header and footer.
+ *
+ * Distinct from /categories/[slug]: a category is what a piece *is*, a
+ * collection is why it is in the edit this season. A product belongs to
+ * exactly one category and any number of collections.
+ */
+import type { GetStaticPaths } from 'astro';
+import PageLayout from '@/layouts/PageLayout.astro';
+import ProductGrid from '@/components/product/ProductGrid.astro';
+import Img from '@/components/ui/Img.astro';
+import { COLLECTION_HEROES, HERO_FALLBACK } from '@/data/hero-images';
+import { byCollection, collectionsWithCounts } from '@/data/products';
+import type { ThemeProduct } from '@/lib/catalog/types';
+import '@/styles/pages/shop.css';
+
+const BLURBS: Record<string, string> = {
+  'editors-picks': 'The pieces we would put in our own rooms first.',
+  'flash-sale': 'Reduced for a short season, then back to full price.',
+  new: 'Most recently added to the edit.',
+  'the-edit': 'The current selection, revisited each season.',
+  materials: 'Chosen for what they are made of, and how they age.',
+  rooms: 'Studies in how a room comes together, piece by piece.',
+};
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const collections = await collectionsWithCounts();
+  return Promise.all(
+    collections.map(async (collection) => ({
+      params: { slug: collection.slug },
+      props: { label: collection.label, products: await byCollection(collection.slug) },
+    })),
+  );
+};
+
+interface Props {
+  label: string;
+  products: ThemeProduct[];
+}
+
+const { label, products } = Astro.props as Props;
+const slug = Astro.params.slug!;
+const blurb = BLURBS[slug] ?? 'A selection from the edit.';
+const hero = COLLECTION_HEROES[slug] ?? HERO_FALLBACK;
+---
+
+<PageLayout
+  title={`${label} — Forme`}
+  description={blurb}
+  activeNav="The Edit"
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Collections', href: '/shop' }, { label }]}
+>
+  <section class="shop-hero">
+    {/* The same treatment as /shop: the section is charcoal-green, the image
+        sits over it at 45% and a bottom gradient carries the text. Without
+        this the page rendered a flat panel. */}
+    <Img
+      class="shop-hero__img"
+      filename={hero.src}
+      alt={hero.alt}
+      loading="eager"
+      fetchpriority="high"
+      widths={[900, 1440, 1920]}
+      sizes="100vw"
+    />
+    <div class="shop-hero__inner">
+      <p class="shop-hero__season reveal">Collection</p>
+      <h1 class="shop-hero__title reveal reveal--d1">{label}</h1>
+      <p class="shop-hero__count reveal reveal--d2">
+        {blurb} <a href="/shop" class="text-link">See the whole edit</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="shop-layout">
+    <div class="container">
+      <ProductGrid products={products} id="collectionGrid" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" />
+    </div>
+  </section>
+</PageLayout>

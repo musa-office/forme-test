@@ -1,0 +1,436 @@
+/* ============================================================
+   ACCOUNT
+   ============================================================
+   Imported by src/pages/account/index.astro.
+
+   NEW IN THE PORT. The source's header carried an account dropdown with email
+   and password fields that submitted nowhere, and links to /account/orders and
+   /account/addresses that did not exist.
+
+   There is no password field anywhere in this theme — see docs/ACCOUNTS.md.
+   ============================================================ */
+
+.acct {
+  padding: 96px 0 var(--section-py);
+}
+
+.acct__inner {
+  max-width: 820px;
+}
+
+.acct__inner--narrow {
+  max-width: 460px;
+}
+
+.acct__eyebrow {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--color-clay-brown);
+  margin-bottom: 16px;
+}
+
+.acct__title {
+  font-family: var(--font-heading);
+  font-size: clamp(40px, 5.5vw, 62px);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -1.4px;
+  color: var(--color-ink-black);
+}
+
+.acct__lead {
+  margin-top: 20px;
+  font-size: 18px;
+  line-height: 1.65;
+  color: var(--color-olive-gray);
+}
+
+.acct__note {
+  margin-top: 28px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-warm-stone);
+}
+
+.acct__note code,
+.acct__lead code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  background: var(--color-soft-sand);
+  color: var(--color-ink-black);
+  padding: 1px 5px;
+}
+
+/* ── sign-in form ────────────────────────────────────────────────────── */
+.acct__form {
+  margin-top: 36px;
+}
+
+.acct__field {
+  margin-bottom: 20px;
+}
+
+.acct__label {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--color-warm-stone);
+  margin-bottom: 8px;
+}
+
+.acct__input {
+  width: 100%;
+  padding: 14px 0;
+  border: none;
+  border-bottom: 1px solid var(--color-warm-stone);
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 16px;
+  color: var(--color-ink-black);
+  transition: border-color var(--t-fast);
+}
+
+.acct__input:focus {
+  outline: none;
+  border-bottom-color: var(--color-clay-brown);
+}
+
+.acct__sent {
+  margin-top: 32px;
+  border-left: 3px solid var(--color-clay-brown);
+  background: var(--color-soft-sand);
+  padding: 20px 24px;
+}
+
+.acct__sent-title {
+  font-family: var(--font-heading);
+  font-size: 24px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.acct__sent-text {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--color-charcoal-green);
+}
+
+/* Development only: shown when no mail provider is configured. */
+.acct__dev {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--color-warm-stone);
+  font-size: 14px;
+  color: var(--color-olive-gray);
+}
+
+.acct__dev a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: var(--color-clay-brown);
+  font-weight: 600;
+}
+
+.acct__error {
+  margin-top: 16px;
+  font-size: 15px;
+  color: var(--color-clay-brown);
+}
+
+.acct__error:empty {
+  display: none;
+}
+
+/* ── signed-in panels ────────────────────────────────────────────────── */
+.acct__panels {
+  margin-top: 48px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+}
+
+.acct__panel {
+  border: 1px solid var(--color-warm-stone);
+  padding: 28px;
+}
+
+.acct__panel-title {
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 500;
+  margin-bottom: 18px;
+}
+
+.acct__panel-text {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--color-olive-gray);
+  margin-bottom: 22px;
+}
+
+.acct__orders {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.acct__order {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-soft-sand);
+}
+
+.acct__order:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.acct__order-ref {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-ink-black);
+}
+
+.acct__order-meta {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--color-warm-stone);
+}
+
+.acct__order-total {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.acct__empty {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--color-olive-gray);
+}
+
+.acct__signout {
+  margin-top: 48px;
+  padding-top: 28px;
+  border-top: 1px solid var(--color-warm-stone);
+}
+
+@media (max-width: 900px) {
+  .acct__panels {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .acct {
+    padding: 64px 0 var(--section-py);
+  }
+}
+
+/* ── Order rows become links ─────────────────────────────────────────── */
+a.acct__order {
+  text-decoration: none;
+  color: inherit;
+  transition: background var(--t-fast);
+  padding: 14px 12px;
+  margin: 0 -12px;
+}
+
+a.acct__order:hover {
+  background: var(--color-soft-sand);
+}
+
+a.acct__order:focus-visible {
+  outline: 2px solid var(--color-clay-brown);
+  outline-offset: 2px;
+}
+
+a.acct__order .acct__order-ref {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--color-warm-stone);
+}
+
+/* ============================================================
+   ORDER DETAIL  (ord-*)
+   ============================================================
+   /account/orders/[id]. New in the port — the source theme had no order
+   history at all, only a dropdown link to a page that did not exist.
+   ============================================================ */
+
+.ord__status {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--color-warm-stone);
+}
+
+.ord__badge {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  background: var(--color-charcoal-green);
+  color: var(--color-paper-white);
+}
+
+.ord__badge--refunded,
+.ord__badge--cancelled {
+  background: var(--color-warm-stone);
+  color: var(--color-ink-black);
+}
+
+.ord__status-note {
+  font-size: 15px;
+  color: var(--color-olive-gray);
+}
+
+.ord__lines {
+  margin-top: 8px;
+}
+
+.ord__line {
+  display: grid;
+  grid-template-columns: 96px 1fr auto;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--color-soft-sand);
+}
+
+.ord__line-img {
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--color-soft-sand);
+}
+
+.ord__line-placeholder {
+  width: 100%;
+  height: 100%;
+  background: var(--color-soft-sand);
+}
+
+.ord__line-name {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.ord__line-name a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--color-clay-brown);
+}
+
+.ord__line-meta {
+  margin-top: 5px;
+  font-size: 14px;
+  color: var(--color-warm-stone);
+}
+
+.ord__line-total {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ord__totals {
+  margin-top: 24px;
+  max-width: 380px;
+  margin-left: auto;
+}
+
+.ord__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 9px 0;
+  font-size: 15px;
+  color: var(--color-olive-gray);
+}
+
+.ord__row--total {
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-ink-black);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-ink-black);
+}
+
+.ord__meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+  margin-top: 48px;
+  padding-top: 32px;
+  border-top: 1px solid var(--color-warm-stone);
+}
+
+.ord__meta-label {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--color-warm-stone);
+  margin-bottom: 8px;
+}
+
+.ord__meta-value {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--color-ink-black);
+}
+
+@media (max-width: 640px) {
+  .ord__line {
+    grid-template-columns: 72px 1fr;
+    row-gap: 8px;
+  }
+
+  .ord__line-total {
+    grid-column: 2;
+    text-align: right;
+  }
+
+  .ord__meta,
+  .ord__totals {
+    grid-template-columns: 1fr;
+    max-width: none;
+  }
+}
+
+/* Layout helpers for the account and order pages. New in the port — there was
+   no account area in the source theme to inherit these from. */
+.acct__actions {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 36px;
+}
+
+.ord__line-body {
+  min-width: 0;
+}
+
+.ord__meta-block {
+  min-width: 0;
+}

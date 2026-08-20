@@ -1,0 +1,252 @@
+---
+/**
+ * /shop — ported from frome-shop_page.html.
+ *
+ * The source rendered twelve hard-coded cards and a sidebar that mostly did
+ * nothing (see shop.css and shop-filter.ts for the specifics). This renders
+ * the whole catalog and filters it for real, with the state in the URL.
+ *
+ * Prerendered: every product a shopper browses is static, so a filtered view
+ * is a client-side operation over cards already on the page.
+ */
+import PageLayout from '@/layouts/PageLayout.astro';
+import ProductGrid from '@/components/product/ProductGrid.astro';
+import ShopSidebar from '@/components/shop/ShopSidebar.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Img from '@/components/ui/Img.astro';
+import TrustBar from '@/components/TrustBar.astro';
+import { allProducts, categoriesWithCounts } from '@/data/products';
+import JsonLd from '@/components/seo/JsonLd.astro';
+import { itemListSchema } from '@/lib/seo/schema';
+import { PROMO_BANNERS, SALE_STRIP, SHOP_HERO } from '@/data/shop';
+import '@/styles/pages/shop.css';
+
+const products = await allProducts();
+const categories = await categoriesWithCounts();
+---
+
+<PageLayout
+  title="Shop — Forme"
+  description="The full edit: seating, tables, lighting and objects chosen for material, proportion and the life lived around them."
+  activeNav="Collections"
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Collections' }]}
+>
+  <JsonLd schema={itemListSchema(products, { name: 'The Forme edit', site: Astro.site })} />
+  {/* Full-bleed image with the breadcrumb sitting on it, as in the source.
+      The first port dropped the image and rewrote the copy, which is why the
+      page stopped looking like the theme. */}
+  <section class="shop-hero" aria-labelledby="shop-title">
+    <Img
+      class="shop-hero__img"
+      filename={SHOP_HERO.image}
+      alt={SHOP_HERO.imageAlt}
+      loading="eager"
+      fetchpriority="high"
+      widths={[900, 1440, 1920]}
+      sizes="100vw"
+    />
+    <div class="shop-hero__inner">
+      <nav class="shop-hero__breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">·</span>
+        <span>Collections</span>
+      </nav>
+      <h1 class="shop-hero__title" id="shop-title">
+        {SHOP_HERO.titleBefore}<em>{SHOP_HERO.titleAccent}</em>
+      </h1>
+      <div class="shop-hero__meta">
+        {/* The real count. The source printed "147 Pieces" over a grid of 12. */}
+        <span class="shop-hero__count">{products.length} Pieces</span>
+        <span class="shop-hero__rule" aria-hidden="true"></span>
+        <span class="shop-hero__season">{SHOP_HERO.season}</span>
+      </div>
+    </div>
+  </section>
+
+  {/* Flash sale strip. Hidden by its own script once the sale has ended —
+      the source's digits were typed into the markup and never moved. */}
+  <div class="sale-strip" id="saleStrip" role="note" aria-label="Flash sale" data-ends-at={SALE_STRIP.endsAt}>
+    <div class="sale-strip__inner">
+      <div class="sale-strip__left">
+        <span class="sale-strip__label">{SALE_STRIP.label}</span>
+        <p class="sale-strip__headline">{SALE_STRIP.headline}</p>
+        <div class="sale-strip__timer" aria-label="Sale countdown">
+          <div class="sale-strip__unit">
+            <span class="sale-strip__num" data-countdown="days">--</span>
+            <span class="sale-strip__lbl">Days</span>
+          </div>
+          <span class="sale-strip__colon" aria-hidden="true">:</span>
+          <div class="sale-strip__unit">
+            <span class="sale-strip__num" data-countdown="hours">--</span>
+            <span class="sale-strip__lbl">Hrs</span>
+          </div>
+          <span class="sale-strip__colon" aria-hidden="true">:</span>
+          <div class="sale-strip__unit">
+            <span class="sale-strip__num" data-countdown="minutes">--</span>
+            <span class="sale-strip__lbl">Min</span>
+          </div>
+          <span class="sale-strip__colon" aria-hidden="true">:</span>
+          <div class="sale-strip__unit">
+            <span class="sale-strip__num" data-countdown="seconds">--</span>
+            <span class="sale-strip__lbl">Sec</span>
+          </div>
+        </div>
+      </div>
+      <a href={SALE_STRIP.cta.href} class="sale-strip__cta">{SALE_STRIP.cta.label}</a>
+    </div>
+  </div>
+
+  <div class="cat-chips">
+    <div class="cat-chips__inner" role="group" aria-label="Quick filters">
+      <button class="cat-chips__item cat-chips__item--active" type="button" data-chip="all" aria-pressed="true">
+        All
+      </button>
+      {
+        categories.map((category) => (
+          <button class="cat-chips__item" type="button" data-chip={category.slug} aria-pressed="false">
+            {category.label}
+          </button>
+        ))
+      }
+      <button class="cat-chips__item" type="button" data-chip="sale" aria-pressed="false">On sale</button>
+    </div>
+  </div>
+
+  <section class="shop-layout">
+    <div class="shop-layout__inner">
+      <ShopSidebar />
+
+      <div class="shop-main">
+        <div class="shop-sort-bar">
+          <div class="shop-sort-bar__left">
+            <button class="shop-filter-pill" type="button" id="shopFilterToggle" aria-label="Toggle filters" aria-expanded="false" aria-controls="shopSidebar">
+              <Icon name="menu" size={15} />
+              Filters
+            </button>
+            <p class="shop-sort-bar__count" id="shopCount">{products.length} pieces</p>
+          </div>
+
+          <div class="shop-sort-bar__right">
+            <span class="shop-sort-label" id="shop-sort-label">Sort by</span>
+            <div class="shop-sort-select">
+              <label class="sr-only" for="shop-sort">Sort by</label>
+              <select id="shop-sort">
+                <option value="featured">Best Selling</option>
+                <option value="name-asc">Alphabetically, A–Z</option>
+                <option value="name-desc">Alphabetically, Z–A</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+              </select>
+            </div>
+
+          </div>
+        </div>
+
+        <ProductGrid products={products} showClearAction sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 30vw" />
+
+        {/* Built by shop-filter.ts once it knows how many pages there are. */}
+        <nav class="shop-pagination" id="shopPagination" aria-label="Pagination" hidden></nav>
+      </div>
+    </div>
+  </section>
+
+  <section class="promo-banners" aria-label="Collection highlights">
+    <div class="promo-banners__inner">
+      <div class="promo-banners__grid">
+        {
+          PROMO_BANNERS.map((banner, i) => (
+            <article class:list={['promo-banner', 'reveal', i > 0 && `reveal--d${i}`]}>
+              <Img
+                class="promo-banner__img"
+                filename={banner.image}
+                alt={banner.imageAlt}
+                widths={[480, 960]}
+                sizes="(max-width: 900px) 100vw, 33vw"
+              />
+              <div class="promo-banner__overlay" aria-hidden="true" />
+              <div class="promo-banner__body">
+                <span class="promo-banner__discount">{banner.kicker}</span>
+                <h3 class="promo-banner__title">{banner.title}</h3>
+                <p class="promo-banner__sub">{banner.subtitle}</p>
+                <a href={banner.href} class="promo-banner__link">
+                  Shop Now
+                  <Icon name="arrow-right" size={14} />
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <TrustBar />
+</PageLayout>
+
+<script>
+  import { initShopFilter } from '@/lib/behaviors/shop-filter';
+  import { observeReveals } from '@/lib/behaviors/reveal';
+  import { initCountdown } from '@/lib/behaviors/countdown';
+
+  initShopFilter();
+
+  // Sale strip. Hides itself once the deadline passes — see countdown.ts.
+  initCountdown();
+
+  // The grid/list view toggle was removed on request. Its layout survives in
+  // shop.css as `.shop-grid.is-list`, unreferenced — restoring the control
+  // means re-adding the two buttons and this handler, nothing more.
+
+  // Cards revealed by a filter change were never observed while hidden, so
+  // they would stay at opacity 0 without this.
+  observeReveals();
+
+  // The filter toggle.
+  //
+  // The source shipped one button — the pill in the sort bar — and left it
+  // inert. The port briefly had TWO: this one, and a second trigger inside the
+  // layout that the handler was bound to instead. So the button on screen did
+  // nothing while the working one was `display: none` above 900px. The extra
+  // button is gone; this is the only trigger.
+  //
+  // The sidebar's default differs by width — shown on desktop, hidden on a
+  // phone — so the class means "the opposite of this breakpoint's default"
+  // rather than "open". That keeps one class and avoids a flash of the wrong
+  // state before this script runs.
+  const trigger = document.getElementById('shopFilterToggle');
+  const layout = document.querySelector('.shop-layout__inner');
+  const sidebar = document.getElementById('shopSidebar');
+
+  const syncExpanded = () => {
+    // Report what is actually visible, not what the class implies.
+    const visible = sidebar ? getComputedStyle(sidebar).display !== 'none' : false;
+    trigger?.setAttribute('aria-expanded', String(visible));
+  };
+
+  trigger?.addEventListener('click', () => {
+    layout?.classList.toggle('is-filters-toggled');
+    syncExpanded();
+  });
+
+  syncExpanded();
+  // Crossing the breakpoint flips the default, so the reported state has to
+  // follow.
+  window.matchMedia('(max-width: 900px)').addEventListener('change', syncExpanded);
+
+  // Collapsible facet groups.
+  //
+  // The class is `is-open`, not `is-collapsed`. The stylesheet hides
+  // `.shop-filter__body` by default and reveals it with
+  // `.shop-filter.is-open .shop-filter__body` — so toggling `is-collapsed`
+  // did nothing at all, and every facet group on the shop page was stuck
+  // closed. The markup also opens with `aria-expanded="true"`, so it now
+  // starts with `is-open` to match; announcing "expanded" over a collapsed
+  // panel is worse than either state on its own.
+  for (const toggle of document.querySelectorAll<HTMLElement>('.shop-filter__toggle')) {
+    toggle.addEventListener('click', () => {
+      const open = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!open));
+      toggle.parentElement?.classList.toggle('is-open', !open);
+    });
+  }
+</script>

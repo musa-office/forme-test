@@ -1,0 +1,349 @@
+---
+/**
+ * /style-guide
+ *
+ * NEW IN THE PORT. The source repeated its `:root` block in all seven files
+ * and had nowhere that showed what was in it.
+ *
+ * Two rules hold this page together:
+ *
+ * 1. **It demonstrates rather than describes.** Swatches are painted with the
+ *    token they name; buttons carry the real class; the product card is a real
+ *    `<ProductCard>` fed a real product. Nothing here can show something the
+ *    theme does not actually do.
+ *
+ * 2. **Printed values are read at runtime**, never typed. The hexes and the
+ *    spacing numbers come from `getComputedStyle` in the script at the bottom.
+ *    A typed value is a copy, and this whole port was spent undoing copies
+ *    that had drifted from what they claimed to describe.
+ *
+ * `noindex`, because it is documentation for whoever bought the theme, not a
+ * page a shopper should ever land on from a search.
+ */
+import PageLayout from '@/layouts/PageLayout.astro';
+import ProductCard from '@/components/product/ProductCard.astro';
+import Icon, { type IconName } from '@/components/ui/Icon.astro';
+import { allProducts } from '@/data/products';
+import '@/styles/pages/shop.css';
+import '@/styles/pages/style-guide.css';
+
+const COLORS = [
+  { name: 'Paper White', token: '--color-paper-white', use: 'Page ground' },
+  { name: 'Ink Black', token: '--color-ink-black', use: 'Body copy, primary button' },
+  { name: 'Clay Brown', token: '--color-clay-brown', use: 'The single accent' },
+  { name: 'Soft Sand', token: '--color-soft-sand', use: 'Hairlines, image ground' },
+  { name: 'Olive Gray', token: '--color-olive-gray', use: 'Secondary copy' },
+  { name: 'Warm Stone', token: '--color-warm-stone', use: 'Borders, muted labels' },
+  { name: 'Charcoal Green', token: '--color-charcoal-green', use: 'Dark sections' },
+];
+
+const TYPE_SCALE = [
+  { label: 'Display', meta: 'Cormorant · clamp(40–64px) · 500', class: 'd1', text: 'Rooms that tell a story' },
+  { label: 'Section', meta: 'Cormorant · 40px · 500', class: 'd2', text: 'Grab the last pieces' },
+  { label: 'Card title', meta: 'Cormorant · 30px · 500', class: 'd3', text: 'The Return of Tactile Materials' },
+  { label: 'Accent', meta: 'Cormorant italic · 34px · 400', class: 'italic', text: 'coming home to' },
+  { label: 'Lead', meta: 'Satoshi · 19px · 1.6', class: 'lead', text: 'A curated edit of furniture and objects for rooms that are still being decided.' },
+  { label: 'Body', meta: 'Satoshi · 16px · 1.7', class: 'body', text: 'After years of surfaces stripped smooth, something is shifting. The rooms people linger in now are built around texture.' },
+  { label: 'Small', meta: 'Satoshi · 14px · 1.6', class: 'small', text: 'Made to order in Portugal · 4–6 weeks' },
+  { label: 'Eyebrow', meta: 'Satoshi · 12px · 600 · 1.8px', class: 'eyebrow', text: 'Material focus' },
+];
+
+const METRICS = [
+  { token: '--section-py', note: 'Vertical rhythm of a section. Steps down at 1024px and 640px.' },
+  { token: '--container-px', note: 'Gutter inside `.container`.' },
+  { token: '--gap', note: 'Grid gap — product grids, card rows.' },
+  { token: '--container-max', note: 'Widest the content ever gets.' },
+  { token: '--t-fast', note: 'Hover and colour changes.' },
+  { token: '--t-med', note: 'Panels, drawers, anything that travels.' },
+];
+
+const ICONS: IconName[] = [
+  'search', 'account', 'cart', 'menu', 'close',
+  'arrow-right', 'arrow-left', 'chevron-right', 'check',
+  'heart', 'eye', 'compare', 'mail', 'edit', 'gift',
+  'truck', 'returns', 'guarantee', 'ethical', 'leaf', 'circular',
+  'view-grid', 'view-list', 'instagram', 'pinterest', 'linkedin',
+];
+
+const SECTIONS = [
+  { id: 'color', label: 'Colour' },
+  { id: 'type', label: 'Typography' },
+  { id: 'buttons', label: 'Buttons' },
+  { id: 'fields', label: 'Form fields' },
+  { id: 'icons', label: 'Icons' },
+  { id: 'metrics', label: 'Spacing & motion' },
+  { id: 'components', label: 'Components' },
+];
+
+// Real products, so the card cannot be a mock-up that has quietly gone stale.
+// One on sale, one not — the price row renders differently for each.
+const products = await allProducts();
+const demoProducts = [
+  products.find((product) => product.onSale),
+  products.find((product) => !product.onSale),
+].filter((product): product is (typeof products)[number] => Boolean(product));
+---
+
+<PageLayout
+  title="Style guide — Forme"
+  description="The theme's design tokens, type scale, components and icon set, rendered from the real CSS."
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Style guide' }]}
+  noindex
+>
+  <section class="sg">
+    <div class="container">
+      <header class="sg__head reveal">
+        <p class="sg__eyebrow">Reference</p>
+        <h1 class="sg__title">The <em>system</em>, as it really is</h1>
+        <p class="sg__lead">
+          Every swatch below is painted with the token it names, every button carries the class you would write, and
+          the printed values are read from the live stylesheet rather than typed in. If this page is wrong, the theme
+          is wrong.
+        </p>
+      </header>
+
+      <nav class="sg__toc" aria-label="Sections">
+        {SECTIONS.map((section) => <a class="sg__toc-link" href={`#${section.id}`}>{section.label}</a>)}
+      </nav>
+
+      {/* ── Colour ─────────────────────────────────────────────────────── */}
+      <section class="sg__section reveal" id="color" aria-labelledby="sg-color">
+        <div class="sg__section-head">
+          <h2 class="sg__section-title" id="sg-color">Colour</h2>
+          <p class="sg__section-file">src/styles/tokens.css</p>
+        </div>
+        <p class="sg__note">
+          Seven values, one accent. Clay brown carries every interactive state in the theme, which is why nothing else
+          competes with it — a second accent would make neither mean anything.
+        </p>
+
+        <div class="sg-swatches">
+          {
+            COLORS.map((color) => (
+              <div class="sg-swatch">
+                <div class="sg-swatch__chip" style={`background: var(${color.token})`} />
+                <p class="sg-swatch__name">{color.name}</p>
+                <p class="sg-swatch__var">{color.token}</p>
+                <p class="sg-swatch__value" data-token={color.token}>—</p>
+                <p class="sg-swatch__var">{color.use}</p>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      {/* ── Type ───────────────────────────────────────────────────────── */}
+      <section class="sg__section reveal" id="type" aria-labelledby="sg-type">
+        <div class="sg__section-head">
+          <h2 class="sg__section-title" id="sg-type">Typography</h2>
+          <p class="sg__section-file">src/styles/typography.css</p>
+        </div>
+        <p class="sg__note">
+          Cormorant Garamond sets everything that is meant to be looked at; Satoshi sets everything meant to be read.
+          Both are self-hosted through Astro's Fonts API with metric-matched fallbacks, so nothing reflows when the
+          webfont lands.
+        </p>
+
+        <div class="sg-specimens">
+          <div class="sg-specimen">
+            <p class="sg-specimen__glyphs sg-specimen__glyphs--heading">Aa Bb Cc 123</p>
+            <p class="sg-specimen__name">Cormorant Garamond</p>
+            <p class="sg-specimen__meta">Variable, 300–700, roman and italic. <code>--font-heading</code></p>
+          </div>
+          <div class="sg-specimen">
+            <p class="sg-specimen__glyphs sg-specimen__glyphs--body">Aa Bb Cc 123</p>
+            <p class="sg-specimen__name">Satoshi</p>
+            <p class="sg-specimen__meta">
+              400 / 500 / 700. There is no 600 cut, so the theme's <code>font-weight: 600</code> rules render as Bold —
+              deliberately, matching the source. <code>--font-body</code>
+            </p>
+          </div>
+        </div>
+
+        {
+          TYPE_SCALE.map((row) => (
+            <div class="sg-type__row">
+              <p class="sg-type__meta">
+                <strong>{row.label}</strong>
+                {row.meta}
+              </p>
+              <p class:list={['sg-type__sample', `sg-type__sample--${row.class}`]}>{row.text}</p>
+            </div>
+          ))
+        }
+      </section>
+
+      {/* ── Buttons ────────────────────────────────────────────────────── */}
+      <section class="sg__section reveal" id="buttons" aria-labelledby="sg-buttons">
+        <div class="sg__section-head">
+          <h2 class="sg__section-title" id="sg-buttons">Buttons</h2>
+          <p class="sg__section-file">src/styles/buttons.css</p>
+        </div>
+        <p class="sg__note">
+          Every variant is <code>.btn</code> plus one modifier. They are square by design — <code>.btn--pill</code>
+          is the exception, used where a control sits over an image. It sets shape only, so it combines with a colour
+          variant rather than replacing one.
+        </p>
+
+        <div class="sg-row">
+          <p class="sg-label">Variants</p>
+          <button class="btn btn--primary" type="button">Primary</button>
+          <button class="btn btn--secondary" type="button">Secondary</button>
+          <button class="btn btn--clay" type="button">Clay</button>
+          <button class="btn btn--secondary btn--pill" type="button">Pill</button>
+        </div>
+
+        <div class="sg-row sg-row--dark">
+          <p class="sg-label">On a dark section</p>
+          <button class="btn btn--ghost-lt" type="button">Ghost light</button>
+        </div>
+
+        <div class="sg-row">
+          <p class="sg-label">Sizes and states</p>
+          <button class="btn btn--primary btn--lg" type="button">Large</button>
+          <button class="btn btn--primary" type="button">Default</button>
+          <button class="btn btn--primary" type="button" disabled>Disabled</button>
+          <a class="text-link" href="#buttons">Text link</a>
+        </div>
+      </section>
+
+      {/* ── Fields ─────────────────────────────────────────────────────── */}
+      <section class="sg__section reveal" id="fields" aria-labelledby="sg-fields">
+        <div class="sg__section-head">
+          <h2 class="sg__section-title" id="sg-fields">Form fields</h2>
+          <p class="sg__section-file">contact.css · checkout.css</p>
+        </div>
+        <p class="sg__note">
+          Fields take a clay-brown border on focus rather than a glow. Note the visible labels: the source used
+          placeholders alone in several places, which vanish the moment someone starts typing.
+        </p>
+
+        <div class="sg-fields">
+          <div class="sg-field">
+            <label class="sg-field__label" for="sg-name">Name</label>
+            <input class="sg-field__input" id="sg-name" type="text" placeholder="Your name" />
+          </div>
+          <div class="sg-field">
+            <label class="sg-field__label" for="sg-email">Email</label>
+            <input class="sg-field__input" id="sg-email" type="email" placeholder="you@example.com" />
+            <p class="sg-field__hint">Hint text sits below the field, never inside it.</p>
+          </div>
+          <div class="sg-field">
+            <label class="sg-field__label" for="sg-locked">Disabled</label>
+            <input class="sg-field__input" id="sg-locked" type="text" value="Not editable" disabled />
+          </div>
+        </div>
+      </section>
+
+      {/* ── Icons ──────────────────────────────────────────────────────── */}
+      <section class="sg__section reveal" id="icons" aria-labelledby="sg-icons">
+        <div class="sg__section-head">
+          <h2 class="sg__section-title" id="sg-icons">Icons</h2>
+          <p class="sg__section-file">src/components/ui/Icon.astro</p>
+        </div>
+        <p class="sg__note">
+          One registry, so stroke width and viewBox cannot drift between the places an icon appears. Every branch must
+          set <code>width</code> and <code>height</code> — <code>npm run check:icons</code> fails the build otherwise,
+          after an unconstrained checkmark once rendered 1905px tall.
+        </p>
+
+        <div class="sg-icons">
+          {
+            ICONS.map((name) => (
+              <div class="sg-icon">
+                <Icon name={name} size={22} />
+                <span class="sg-icon__name">{name}</span>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      {/* ── Metrics ────────────────────────────────────────────────────── */}
+      <section class="sg__section reveal" id="metrics" aria-labelledby="sg-metrics">
+        <div class="sg__section-head">
+          <h2 class="sg__section-title" id="sg-metrics">Spacing & motion</h2>
+          <p class="sg__section-file">src/styles/tokens.css</p>
+        </div>
+        <p class="sg__note">
+          These values are read from the page you are looking at, so they follow the breakpoint you are reading it in.
+          Narrow the window and watch them step down at 1024px and 640px.
+        </p>
+
+        <div class="sg-metrics">
+          {
+            METRICS.map((metric) => (
+              <div class="sg-metric">
+                <p class="sg-metric__name">{metric.token}</p>
+                <p class="sg-metric__value" data-token={metric.token}>—</p>
+                <div class="sg-metric__bar" data-bar={metric.token} />
+                <p class="sg-metric__note" set:html={metric.note.replace(/`([^`]+)`/g, '<code>$1</code>')} />
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      {/* ── Components ─────────────────────────────────────────────────── */}
+      <section class="sg__section reveal" id="components" aria-labelledby="sg-components">
+        <div class="sg__section-head">
+          <h2 class="sg__section-title" id="sg-components">Components</h2>
+          <p class="sg__section-file">src/components/product/</p>
+        </div>
+        <p class="sg__note">
+          Real <code>&lt;ProductCard&gt;</code> components fed real products from the catalog — one on sale, one not,
+          because the price row renders differently for each. Hover to raise the Add-to-Cart bar and the three action
+          pills. The buttons work: this is the shop's card, not a picture of it.
+        </p>
+
+        <div class="sg-demo">
+          {demoProducts.map((product) => <ProductCard product={product} sizes="(max-width: 640px) 100vw, 260px" />)}
+        </div>
+
+        <div class="sg-callout">
+          <p class="sg-callout__title">Changing any of this</p>
+          <p class="sg-callout__text">
+            Colours, type and spacing all come from <code>src/styles/tokens.css</code> — one file, and every page
+            follows. Component styles live in <code>src/styles/components/</code>, page styles in
+            <code>src/styles/pages/</code>, always named after the route.
+          </p>
+          <p class="sg-callout__text">
+            Import order in <code>global.css</code> is a dependency order, not a preference: tokens → base → layout →
+            typography → buttons → animation. Tailwind is loaded without Preflight, because the theme ships its own
+            reset and the two would fight.
+          </p>
+        </div>
+      </section>
+    </div>
+  </section>
+</PageLayout>
+
+<script>
+  /**
+   * Print the live value of each token.
+   *
+   * The point of the page is that it cannot lie about the theme, so nothing
+   * here is hardcoded — the hexes and lengths are whatever the cascade
+   * actually resolves to, at the width you are reading in. That also makes the
+   * spacing bars a working demonstration of the two breakpoints.
+   */
+  const root = document.documentElement;
+
+  const paint = () => {
+    const styles = getComputedStyle(root);
+
+    for (const el of document.querySelectorAll<HTMLElement>('[data-token]')) {
+      el.textContent = styles.getPropertyValue(el.dataset.token!).trim() || '—';
+    }
+
+    for (const bar of document.querySelectorAll<HTMLElement>('[data-bar]')) {
+      const raw = styles.getPropertyValue(bar.dataset.bar!).trim();
+      const px = Number.parseFloat(raw);
+      // Durations and the container max are not lengths worth drawing.
+      bar.style.width = raw.endsWith('px') && px <= 400 ? `${px}px` : '0';
+    }
+  };
+
+  paint();
+  window.addEventListener('resize', paint);
+</script>

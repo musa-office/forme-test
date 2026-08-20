@@ -1,0 +1,60 @@
+/* ============================================================
+   BREADCRUMB
+   ============================================================
+   Imported by src/components/layout/Breadcrumb.astro.
+
+   Present on four source pages (cart, contact, product detail, checkout) and
+   absent on three. Checkout again carried the odd values — padding on the
+   inner element instead of the outer, a 14px separator in soft-sand, and no
+   font-weight on the current item. Product detail used a 13px item against
+   14px elsewhere. Majority wins on each.
+   ============================================================ */
+
+.breadcrumb {
+  border-bottom: 1px solid #d9d9d9;
+  padding: 14px 0;
+  background: #f6f6f6;
+}
+
+.breadcrumb__inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--container-px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.breadcrumb__item {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  color: var(--color-warm-stone);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.breadcrumb__item a {
+  color: var(--color-warm-stone);
+  transition: color var(--t-fast);
+}
+
+.breadcrumb__item a:hover {
+  color: var(--color-clay-brown);
+}
+
+.breadcrumb__item a:focus-visible {
+  outline: 2px solid var(--color-clay-brown);
+  outline-offset: 2px;
+}
+
+.breadcrumb__item--current {
+  color: var(--color-ink-black);
+  font-weight: 600;
+}
+
+.breadcrumb__sep {
+  color: var(--color-warm-stone);
+  font-size: 11px;
+}

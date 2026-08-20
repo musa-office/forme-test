@@ -1,0 +1,86 @@
+---
+/**
+ * Bare HTML shell. Each page composes BaseLayout + Header + <main> + Footer
+ * explicitly — the layout deliberately owns nothing but <head> and <body>.
+ *
+ * The two <Font> tags emit the self-hosted @font-face rules and preloads,
+ * replacing the source theme's external stylesheet links. Note that HTML
+ * comments survive into the build output, so keep notes like this one in the
+ * frontmatter, not in the markup.
+ *
+ * No <ClientRouter />: the cart drawer, shop filter and the ~14 behaviour
+ * modules under src/lib/behaviors are plain per-page scripts. View transitions
+ * would require re-initialising every one of them on astro:page-load, which is
+ * a lot of surface area for a theme a buyer has to maintain. `prefetch` in
+ * astro.config.mjs already makes navigation feel instant.
+ */
+import { Font } from 'astro:assets';
+import JsonLd from '@/components/seo/JsonLd.astro';
+import { organizationSchema, websiteSchema } from '@/lib/seo/schema';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  ogImage?: string;
+  /** Extra class on <body>, e.g. "page-contact" for its scoped token override. */
+  bodyClass?: string;
+  /**
+   * Keep this page out of search results.
+   *
+   * For pages that are real and useful but have nothing to rank — a search
+   * results page is the classic case: it is generated from a query, so
+   * indexing it publishes an unbounded set of thin, near-duplicate URLs.
+   */
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = 'A curated edit of furniture and objects for rooms that tell a story. Shop the collection.',
+  ogImage = '/og-image.jpg',
+  bodyClass = '',
+  noindex = false,
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://forme.com');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalURL} />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    {/* Organization and WebSite, emitted once per page. Search engines read
+        these from any page, so there is no need to special-case the homepage —
+        and putting them here means a new page cannot forget them. */}
+    <JsonLd schema={[organizationSchema(Astro.site), websiteSchema(Astro.site)]} />
+
+    <Font cssVariable="--font-cormorant" preload />
+    <Font cssVariable="--font-satoshi" preload />
+
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <link rel="canonical" href={canonicalURL} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+
+    <title>{title}</title>
+  </head>
+  <body class={bodyClass}>
+    <slot />
+  </body>
+</html>

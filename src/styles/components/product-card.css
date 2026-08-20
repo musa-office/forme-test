@@ -1,0 +1,401 @@
+/* ============================================================
+   PRODUCT CARD
+   ============================================================
+   Imported by src/components/product/ProductCard.astro.
+
+   The source duplicated this block into four files (homepage, shop, product
+   detail, cart). They were near-identical: 38 of 43 selectors matched exactly.
+   The differences were all cosmetic drift —
+
+     - shop_page omitted `font-family: var(--font-body)` on four rules, which
+       changed nothing because <body> already sets it;
+     - frome-cart.html rendered `__meta` at 14px/1.5px tracking against
+       10px/2.5px everywhere else. One file against three; the smaller,
+       wider-tracked label is canonical and is what the grid is balanced for.
+
+   Also missing from the source: a price-regular rule. Non-sale cards used
+   `.product-card__price-reg`, which was styled on the shop page only — so the
+   nine non-sale products on the homepage and PDP related strips fell back to
+   unstyled text. It is defined here.
+   ============================================================ */
+
+.product-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.product-card__img-wrap {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--color-soft-sand);
+  margin-bottom: 20px;
+  position: relative;
+}
+
+.product-card__img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s ease;
+}
+
+.product-card:hover .product-card__img-wrap img {
+  transform: scale(1.06);
+}
+
+.product-card__overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(31, 30, 27, 0);
+  transition: background 0.35s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.product-card:hover .product-card__overlay {
+  background: rgba(31, 30, 27, 0.14);
+}
+
+.product-card__sale-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--color-paper-white);
+  background: var(--color-clay-brown);
+  padding: 5px 13px;
+  border-radius: 100px;
+  z-index: 2;
+  pointer-events: none;
+  user-select: none;
+}
+
+.product-card__actions {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.product-card__atc-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 14px 20px;
+  background: rgba(247, 243, 236, 0.97);
+  border: none;
+  border-top: 1.5px solid var(--color-clay-brown);
+  color: var(--color-clay-brown);
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  text-align: center;
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translateY(100%);
+  transition: transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1),
+  background 140ms ease, color 140ms ease;
+}
+
+.product-card:hover .product-card__atc-bar {
+  transform: translateY(0);
+}
+
+.product-card__atc-bar:hover {
+  background: var(--color-clay-brown);
+  color: var(--color-paper-white);
+}
+
+.product-card__atc-bar:focus-visible {
+  outline: 2px solid var(--color-clay-brown);
+  outline-offset: -2px;
+}
+
+.product-card__icon-stack {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  pointer-events: auto;
+}
+
+.product-card__icon-pill {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(247, 243, 236, 0.95);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-ink-black);
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(31, 30, 27, 0.14);
+  opacity: 0;
+  transform: translateX(8px);
+  transition: opacity 200ms ease, transform 200ms ease,
+  background 130ms ease, color 130ms ease;
+}
+
+.product-card__icon-pill:nth-child(1) {
+  transition-delay: 0ms;
+}
+
+.product-card__icon-pill:nth-child(2) {
+  transition-delay: 55ms;
+}
+
+.product-card__icon-pill:nth-child(3) {
+  transition-delay: 110ms;
+}
+
+.product-card:hover .product-card__icon-pill {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.product-card__icon-pill:hover {
+  background: var(--color-clay-brown);
+  color: var(--color-paper-white);
+}
+
+.product-card__icon-pill:focus-visible {
+  outline: 2px solid var(--color-clay-brown);
+  outline-offset: 2px;
+}
+
+.product-card__meta {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--color-olive-gray);
+  margin-bottom: 8px;
+}
+
+.product-card__name {
+  font-family: var(--font-heading);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.2px;
+  color: var(--color-ink-black);
+  text-decoration: none;
+  display: block;
+  margin-bottom: 10px;
+  transition: color var(--t-fast);
+}
+
+.product-card:hover .product-card__name {
+  color: var(--color-clay-brown);
+}
+
+.product-card__price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.product-card__price-reg {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-ink-black);
+  line-height: 1;
+}
+
+.product-card__price-sale {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-clay-brown);
+  line-height: 1;
+}
+
+.product-card__price-was {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-warm-stone);
+  text-decoration: line-through;
+}
+
+.product-card__swatches {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.product-card__swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(31, 30, 27, 0.12);
+  cursor: pointer;
+  padding: 0;
+  transition: transform var(--t-fast), box-shadow var(--t-fast);
+}
+
+.product-card__swatch:hover {
+  transform: scale(1.18);
+}
+
+.product-card__swatch:focus-visible {
+  outline: 2px solid var(--color-clay-brown);
+  outline-offset: 2px;
+}
+
+.product-card__swatch--selected {
+  box-shadow: 0 0 0 2px var(--color-paper-white), 0 0 0 3.5px var(--color-ink-black);
+}
+
+.product-card__icon-pill--wished {
+  background: var(--color-clay-brown) !important;
+  color: var(--color-paper-white) !important;
+}
+
+.product-card__icon-pill--wished svg {
+  fill: currentColor;
+}
+
+.product-card__icon-pill--comparing {
+  background: var(--color-charcoal-green) !important;
+  color: var(--color-paper-white) !important;
+}
+
+.product-card__icon-pill--pop {
+  animation: edi-wish-pop 400ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-card__icon-pill--pop {
+    animation: none;
+  }
+}
+
+@keyframes edi-wish-pop {
+  0% {
+    transform: translateX(0) scale(1);
+  }
+
+  35% {
+    transform: translateX(0) scale(1.45);
+  }
+
+  65% {
+    transform: translateX(0) scale(0.88);
+  }
+
+  100% {
+    transform: translateX(0) scale(1);
+  }
+}
+
+/* ── Additions ─────────────────────────────────────────────────────────
+   Elements the source markup implied but never styled, or that the ported
+   components introduced. Kept apart from the ported rules above so the
+   boundary between "what the theme had" and "what the port added" stays
+   visible. */
+
+/* Discount chip beside a struck-through price. The source displayed the two
+   amounts but never the percentage, even though it hard-coded "Sale" badges. */
+.product-card__price-off {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  color: var(--color-clay-brown);
+  border: 1px solid var(--color-clay-brown);
+  padding: 2px 6px;
+  line-height: 1;
+}
+
+/* "+2" when a product has more finishes than the card row can show. */
+.product-card__swatch-more {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  color: var(--color-warm-stone);
+  align-self: center;
+  margin-left: 2px;
+}
+
+/* Sold-out variant of the badge. The source had no out-of-stock state at all —
+   every card was purchasable, so a product could not be retired without
+   deleting it. */
+.product-card__sale-badge--out {
+  background: var(--color-warm-stone);
+  color: var(--color-paper-white);
+}
+
+.product-card__atc-bar:disabled {
+  cursor: not-allowed;
+  color: var(--color-warm-stone);
+}
+
+/* The image is wrapped in a link for pointer users, but the card already has a
+   named link on the title — so the wrapper is removed from the a11y tree and
+   must not take focus or draw a ring. */
+.product-card__img-wrap > a {
+  display: block;
+  height: 100%;
+}
+
+.product-card__name:focus-visible {
+  outline: 2px solid var(--color-clay-brown);
+  outline-offset: 3px;
+}
+
+/* ── Card control hit areas ────────────────────────────────────────────
+   The wishlist / quick-view / compare pills are 34px and the swatches 20px.
+   Both are under the ~40px a thumb reliably hits.
+
+   A pseudo-element grows the touch target without touching the visual size —
+   the pills still LOOK 34px. The expansion is bounded by the 7px stack gap,
+   so neighbouring targets stay 1px apart rather than overlapping. */
+.product-card__icon-pill {
+  position: relative;
+}
+
+.product-card__icon-pill::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+}
+
+/* Swatches sit 6px apart, so they are expanded generously in height but only
+   to the edge of that gap in width. Growing them to a full 40px square would
+   overlap the neighbouring colour — and picking the wrong finish is a worse
+   outcome than a small target. */
+.product-card__swatch {
+  position: relative;
+}
+
+.product-card__swatch::after {
+  content: '';
+  position: absolute;
+  inset: -9px -2px;
+}
+
+/* ── Add-to-cart confirmation ──────────────────────────────────────────
+   `flashAdded()` swaps the label to "Added" for 1.2s and adds `is-added`,
+   which nothing styled. The word alone is easy to miss on a button the
+   pointer is already covering. */
+.is-added {
+  background: var(--color-olive-gray);
+  border-color: var(--color-olive-gray);
+  color: var(--color-paper-white);
+}

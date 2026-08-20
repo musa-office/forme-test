@@ -1,0 +1,383 @@
+---
+/**
+ * /products/[slug] — ported from frome-product-detail.html.
+ *
+ * The source was a single hard-coded page for the Noma Lounge Chair. Every
+ * link to it carried `?id=…` that nothing read, so all nineteen products
+ * would have rendered the same chair. This is prerendered per product from the
+ * catalog.
+ *
+ * The variant matrix is serialised into the page for product-options.ts, which
+ * resolves a real variant on every option change — the source's selectors only
+ * updated a text label.
+ */
+import type { GetStaticPaths } from 'astro';
+import PageLayout from '@/layouts/PageLayout.astro';
+import Img from '@/components/ui/Img.astro';
+import Icon from '@/components/ui/Icon.astro';
+import TrustBar from '@/components/TrustBar.astro';
+import ProductCard from '@/components/product/ProductCard.astro';
+import { allProducts, relatedProducts } from '@/data/products';
+import { formatMoney } from '@/lib/money';
+import { COMMERCE } from '@/config/commerce';
+import type { SwatchOption, ThemeProduct } from '@/lib/catalog/types';
+import { DELIVERY_TERMS, TRUST_ITEMS, CARE_NOTES, MATERIAL_NOTES } from '@/data/product-copy';
+import JsonLd from '@/components/seo/JsonLd.astro';
+import { breadcrumbSchema, productSchema } from '@/lib/seo/schema';
+import '@/styles/pages/product.css';
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const products = await allProducts();
+  return products.map((product) => ({ params: { slug: product.slug }, props: { product } }));
+};
+
+interface Props {
+  product: ThemeProduct;
+}
+
+const { product } = Astro.props as Props;
+const related = await relatedProducts(product);
+
+// Structured data. Built from the same `product` the page renders, so the
+// markup and the metadata cannot drift — which is the mismatch search engines
+// penalise hardest.
+const trail = [
+  { label: 'Home', href: '/' },
+  { label: 'Collections', href: '/shop' },
+  { label: product.category, href: `/categories/${product.categorySlug}` },
+  { label: product.name },
+];
+const schema = [productSchema(product, Astro.site), breadcrumbSchema(trail, Astro.site)];
+
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<PageLayout
+  title={`${product.name} — Forme`}
+  description={product.tagline ?? `${product.name} — ${product.category} from the Forme edit.`}
+  activeNav="Collections"
+  breadcrumbs={trail}
+>
+  <JsonLd schema={schema} />
+
+  <section class="product-hero">
+    <div class="product-hero__inner">
+      {/* Thumb rail — a tablist, which the source's bare buttons were not. */}
+      <div class="pdp-thumbs" role="tablist" aria-label="Product images" aria-orientation="vertical">
+        {
+          product.images.map((image, i) => (
+            <button
+              class:list={['pdp-thumbs__btn', i === 0 && 'is-active']}
+              type="button"
+              role="tab"
+              aria-selected={i === 0 ? 'true' : 'false'}
+              tabindex={i === 0 ? 0 : -1}
+              data-target={`pdp-img-${i}`}
+              aria-label={`View image ${i + 1} of ${product.images.length}: ${image.alt}`}
+            >
+              <Img filename={image.src} alt="" widths={[96, 192]} sizes="72px" />
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="pdp-stack">
+        {
+          product.images.map((image, i) => (
+            <div
+              class="pdp-stack__item"
+              id={`pdp-img-${i}`}
+              role="button"
+              tabindex="0"
+              aria-label={`Open ${image.alt} in full screen`}
+            >
+              <Img
+                filename={image.src}
+                alt={image.alt}
+                loading={i === 0 ? 'eager' : 'lazy'}
+                fetchpriority={i === 0 ? 'high' : undefined}
+                widths={[600, 1000, 1400]}
+                sizes="(max-width: 1024px) 100vw, 55vw"
+              />
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="pdp-info reveal reveal--d1">
+        <div class="pdp-info__eyebrow">
+          {
+            product.badge && (
+              <>
+                <span class="pdp-info__label">{product.badge}</span>
+                <span class="pdp-info__label-sep" aria-hidden="true" />
+              </>
+            )
+          }
+          <span class="pdp-info__category">
+            <a href={`/categories/${product.categorySlug}`}>{product.category}</a>
+          </span>
+        </div>
+
+        <h1 class="pdp-info__name" id="pdp-title">{product.name}</h1>
+        {product.tagline && <p class="pdp-info__tagline">{product.tagline}</p>}
+
+        <div class="pdp-info__price-row">
+          <span class="pdp-info__price">{formatMoney(product.price)}</span>
+          {
+            product.compareAtPrice !== undefined && (
+              <span class="product-card__price-was">
+                <span class="sr-only">Was </span>
+                {formatMoney(product.compareAtPrice)}
+              </span>
+            )
+          }
+        </div>
+        <p class="pdp-info__vat">Price includes VAT · Free delivery over {formatMoney(COMMERCE.freeDeliveryThreshold)}</p>
+
+        {
+          product.options.map((group) => (
+            <div class="pdp-option">
+              <p class="pdp-option__label">
+                {group.name} &nbsp;
+                <span class="pdp-option__selected" data-option-selected />
+              </p>
+              <div
+                class={group.kind === 'swatch' ? 'pdp-swatches' : 'pdp-pills'}
+                role="radiogroup"
+                aria-label={`Select ${group.name}`}
+                data-option-group={group.name}
+              >
+                {group.values.map((value, i) =>
+                  group.kind === 'swatch' ? (
+                    <button
+                      class:list={['pdp-swatch', i === 0 && 'is-active']}
+                      type="button"
+                      role="radio"
+                      aria-checked={i === 0 ? 'true' : 'false'}
+                      tabindex={i === 0 ? 0 : -1}
+                      aria-label={value.label}
+                      title={value.label}
+                      style={`background:${(value as SwatchOption).hex};`}
+                      data-option-value={value.value}
+                      data-option-label={value.label}
+                    />
+                  ) : (
+                    <button
+                      class:list={['pdp-pill', i === 0 && 'is-active', value.available === false && 'is-unavailable']}
+                      type="button"
+                      role="radio"
+                      aria-checked={i === 0 ? 'true' : 'false'}
+                      tabindex={i === 0 ? 0 : -1}
+                      aria-disabled={value.available === false ? 'true' : undefined}
+                      data-option-value={value.value}
+                      data-option-label={value.label}
+                    >
+                      {value.label}
+                    </button>
+                  ),
+                )}
+              </div>
+            </div>
+          ))
+        }
+
+        <div class="pdp-purchase">
+          <div class="pdp-cta-stack">
+            <div class="pdp-qty-row">
+              <div class="pdp-qty" role="group" aria-label="Quantity">
+                <button class="pdp-qty__btn" type="button" id="qty-minus" aria-label="Decrease quantity">−</button>
+                <input
+                  class="pdp-qty__val"
+                  type="number"
+                  id="qty-val"
+                  value="1"
+                  min="1"
+                  max="10"
+                  aria-label="Quantity"
+                />
+                <button class="pdp-qty__btn" type="button" id="qty-plus" aria-label="Increase quantity">+</button>
+              </div>
+            </div>
+
+            {/* Inert until M7 wires the cart store. */}
+            <button
+              class="btn btn--add-cart btn--full"
+              type="button"
+              data-add-to-cart={product.slug}
+              disabled={!product.available}
+            >
+              Add to Cart &nbsp;·&nbsp; <span data-add-label>{formatMoney(product.price)}</span>
+            </button>
+            <button class="btn btn--buy-now btn--full" type="button" data-buy-now={product.slug}>Buy It Now</button>
+            <button class="pdp-wishlist-btn" type="button" data-wishlist={product.slug} aria-pressed="false">
+              <Icon name="heart" size={16} />
+              Save to Wishlist
+            </button>
+          </div>
+        </div>
+
+        <div class="pdp-lead" role="status">
+          <span class="pdp-lead__dot"></span>
+          <span class="pdp-lead__text">
+            {
+              product.available ? (
+                <Fragment set:html={`<strong>In stock</strong> · ${product.leadTime ?? 'Ships within 4–6 weeks, made to order'}`} />
+              ) : (
+                <Fragment set:html="<strong>Unavailable</strong> · this combination is not currently made" />
+              )
+            }
+          </span>
+        </div>
+
+        <div class="pdp-delivery-strip" role="list">
+          {
+            DELIVERY_TERMS.map((term) => (
+              <>
+                <div class="pdp-delivery-item" role="listitem" tabindex="0" aria-expanded="false">
+                  <div class="pdp-delivery-item__left">
+                    <span class="pdp-delivery-item__icon">
+                      <Icon name={term.icon} size={18} />
+                    </span>
+                    <div>
+                      <p class="pdp-delivery-item__title">{term.title}</p>
+                      <p class="pdp-delivery-item__sub">{term.subtitle}</p>
+                    </div>
+                  </div>
+                  <span class="pdp-delivery-item__chevron" aria-hidden="true">
+                    <Icon name="chevron-right" size={16} />
+                  </span>
+                </div>
+                <div class="pdp-delivery-body">{term.body}</div>
+              </>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <TrustBar items={TRUST_ITEMS} />
+
+  <section class="specs-section">
+    <div class="specs-section__inner">
+      <div class="specs-section__left">
+        <h2 class="specs-section__intro">Specifications</h2>
+        <p class="specs-section__eyebrow">Everything worth knowing before it arrives.</p>
+      </div>
+
+      <div class="specs-section__left">
+        <div class="specs-tabs" role="tablist" aria-label="Product specifications">
+          <button class="specs-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="panel-details" id="tab-details">Details</button>
+          <button class="specs-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-materials" id="tab-materials">Materials</button>
+          <button class="specs-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-dims" id="tab-dims">Dimensions</button>
+          <button class="specs-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-care" id="tab-care">Care</button>
+        </div>
+
+        <div class="specs-panel is-active" id="panel-details" role="tabpanel" aria-labelledby="tab-details">
+          <div class="specs-grid">
+            {
+              product.specs.map((spec) => (
+                <div class="specs-row">
+                  <span class="specs-row__label">{spec.label}</span>
+                  <span class="specs-row__value">{spec.value}</span>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+
+        <div class="specs-panel" id="panel-materials" role="tabpanel" aria-labelledby="tab-materials" hidden>
+          <ul class="specs-list">
+            {MATERIAL_NOTES.map((note) => <li class="specs-list-item">{note}</li>)}
+          </ul>
+        </div>
+
+        <div class="specs-panel" id="panel-dims" role="tabpanel" aria-labelledby="tab-dims" hidden>
+          <div class="specs-dims">
+            {
+              product.dimensions.map((dim) => (
+                <div class="specs-dim-card">
+                  <p class="specs-dim-card__label">{dim.label}</p>
+                  <p class="specs-dim-card__val">
+                    {dim.value}
+                    <span class="specs-dim-card__unit">{dim.unit}</span>
+                  </p>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+
+        <div class="specs-panel" id="panel-care" role="tabpanel" aria-labelledby="tab-care" hidden>
+          <ul class="specs-list">
+            {CARE_NOTES.map((note) => <li class="specs-list-item">{note}</li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {
+    related.length > 0 && (
+      <section class="also-like">
+        <div class="container">
+          <div class="also-like__header">
+            <h2 class="also-like__heading">You may also like</h2>
+            <a href={`/categories/${product.categorySlug}`} class="text-link">
+              All {product.category}
+            </a>
+          </div>
+          <div class="also-like__grid">
+            {related.map((item, i) => (
+              <ProductCard
+                product={item}
+                class={['reveal', i > 0 && `reveal--d${Math.min(i, 3)}`].filter(Boolean).join(' ')}
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {/* Built from the stack by gallery.ts, so the rail cannot drift from it. */}
+  <div class="pdp-lightbox" id="pdpLightbox" role="dialog" aria-modal="true" aria-label="Product image gallery" hidden>
+    <span class="pdp-lightbox__counter" id="lbCounter" aria-live="polite">{pad(1)} / {pad(product.images.length)}</span>
+    <button class="pdp-lightbox__close" id="lbClose" type="button" aria-label="Close gallery">
+      <Icon name="close" size={20} />
+    </button>
+    <button class="pdp-lightbox__nav pdp-lightbox__nav--prev" id="lbPrev" type="button" aria-label="Previous image">
+      <Icon name="arrow-left" size={22} />
+    </button>
+    <figure class="pdp-lightbox__stage">
+      <img id="lbImg" src="" alt="" />
+    </figure>
+    <button class="pdp-lightbox__nav pdp-lightbox__nav--next" id="lbNext" type="button" aria-label="Next image">
+      <Icon name="arrow-right" size={22} />
+    </button>
+    <div class="pdp-lightbox__thumbs" id="lbThumbs" role="tablist" aria-label="Gallery thumbnails"></div>
+  </div>
+
+  {/* The variant matrix, for product-options.ts. Display data only — the
+      server recomputes every amount before creating a Stripe session (M9). */}
+  <script is:inline set:html={`window.__FORME_VARIANTS__=${JSON.stringify(product.variants)}`} />
+</PageLayout>
+
+<script>
+  import { initGallery } from '@/lib/behaviors/gallery';
+  import { initProductOptions, initQuantity } from '@/lib/behaviors/product-options';
+  import { initTabs } from '@/lib/behaviors/tabs';
+  import { initAccordion } from '@/lib/behaviors/accordion';
+
+  initGallery();
+  initProductOptions();
+  initQuantity();
+  initTabs({ tab: '.specs-tab', panel: '.specs-panel' });
+  initAccordion({
+    item: '.pdp-delivery-item',
+    trigger: '.pdp-delivery-item',
+    panel: '.pdp-delivery-body',
+  });
+</script>

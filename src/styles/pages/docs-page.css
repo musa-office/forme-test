@@ -1,0 +1,400 @@
+/* ============================================================
+   DOCUMENT PAGES  (licenses, changelog)
+   ============================================================
+   Imported by src/pages/licenses.astro and src/pages/changelog.astro.
+
+   NEW IN THE PORT. These are the pages a buyer reads before and after
+   purchase — what they are allowed to ship, and what changed since they last
+   pulled. Neither existed in the source theme.
+
+   Deliberately narrower than `.cp` (the policy pages): these are reference
+   documents that get scanned rather than read, so the column is sized for
+   short rows and the hierarchy leans on hairlines instead of whitespace.
+   ============================================================ */
+
+.doc {
+  padding: 96px 0 var(--section-py);
+}
+
+.doc__inner {
+  max-width: 880px;
+  margin: 0 auto;
+}
+
+/* ── Head ─────────────────────────────────────────────────────────────── */
+
+.doc__head {
+  margin-bottom: 64px;
+}
+
+.doc__eyebrow {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--color-clay-brown);
+  margin-bottom: 16px;
+}
+
+.doc__title {
+  font-family: var(--font-heading);
+  font-size: clamp(40px, 5.5vw, 64px);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -1.4px;
+  color: var(--color-ink-black);
+}
+
+.doc__title em {
+  font-style: italic;
+  color: var(--color-clay-brown);
+}
+
+.doc__lead {
+  margin-top: 20px;
+  max-width: 62ch;
+  font-size: 19px;
+  line-height: 1.6;
+  color: var(--color-olive-gray);
+}
+
+/* ── Sections ─────────────────────────────────────────────────────────── */
+
+.doc__section {
+  margin-top: 56px;
+  padding-top: 34px;
+  border-top: 1px solid var(--color-warm-stone);
+}
+
+.doc__section-title {
+  font-family: var(--font-heading);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.5px;
+  color: var(--color-ink-black);
+  margin-bottom: 10px;
+}
+
+.doc__section-note {
+  max-width: 62ch;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--color-olive-gray);
+  margin-bottom: 28px;
+}
+
+/* Sits below the block it qualifies rather than above it. */
+.doc__section-note--after {
+  margin-top: 22px;
+  margin-bottom: 0;
+}
+
+.doc__section-note a {
+  color: var(--color-clay-brown);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ── Credit rows ──────────────────────────────────────────────────────── */
+
+.doc-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.doc-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 24px;
+  align-items: baseline;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--color-soft-sand);
+}
+
+.doc-row:first-child {
+  border-top: 1px solid var(--color-soft-sand);
+}
+
+.doc-row__name {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-ink-black);
+}
+
+.doc-row__name a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-soft-sand);
+  text-underline-offset: 4px;
+  transition: text-decoration-color var(--t-fast);
+}
+
+.doc-row__name a:hover {
+  text-decoration-color: var(--color-clay-brown);
+}
+
+/* The licence, not the component, is what a reader is scanning for — so it
+   gets the accent and sits on the same baseline as the name. */
+.doc-row__badge {
+  justify-self: end;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--color-clay-brown);
+  background: rgba(160, 96, 61, 0.1);
+  padding: 5px 10px;
+  white-space: nowrap;
+}
+
+.doc-row__note {
+  grid-column: 1 / -1;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--color-olive-gray);
+  max-width: 68ch;
+}
+
+/* ── Callout ──────────────────────────────────────────────────────────── */
+
+.doc-callout {
+  border-left: 3px solid var(--color-clay-brown);
+  background: #faf6f1;
+  padding: 24px 26px;
+  margin-top: 32px;
+}
+
+.doc-callout__title {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--color-ink-black);
+  margin-bottom: 8px;
+}
+
+.doc-callout__text {
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--color-olive-gray);
+  max-width: 62ch;
+}
+
+.doc-callout__text + .doc-callout__text {
+  margin-top: 12px;
+}
+
+.doc-callout__text code,
+.doc__section-note code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.88em;
+  background: rgba(31, 30, 27, 0.06);
+  padding: 2px 6px;
+}
+
+/* ── Permission table ─────────────────────────────────────────────────── */
+
+.doc-perms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--color-soft-sand);
+  border: 1px solid var(--color-soft-sand);
+}
+
+.doc-perms__col {
+  background: #fff;
+  padding: 26px 28px;
+}
+
+.doc-perms__heading {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.doc-perms__heading--yes {
+  color: var(--color-olive-gray);
+}
+
+.doc-perms__heading--no {
+  color: var(--color-clay-brown);
+}
+
+.doc-perms__item {
+  position: relative;
+  padding-left: 20px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--color-ink-black);
+}
+
+.doc-perms__item + .doc-perms__item {
+  margin-top: 12px;
+}
+
+.doc-perms__item::before {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-weight: 700;
+}
+
+.doc-perms__col--yes .doc-perms__item::before {
+  content: '+';
+  color: var(--color-olive-gray);
+}
+
+.doc-perms__col--no .doc-perms__item::before {
+  content: '–';
+  color: var(--color-clay-brown);
+}
+
+/* ── Changelog ────────────────────────────────────────────────────────── */
+
+/* The rail is the spine of the list; each release hangs a marker on it. */
+.release {
+  position: relative;
+  padding: 0 0 48px 40px;
+  border-left: 1px solid var(--color-soft-sand);
+}
+
+.release:last-child {
+  border-left-color: transparent;
+  padding-bottom: 0;
+}
+
+.release__marker {
+  position: absolute;
+  left: -5px;
+  top: 7px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-soft-sand);
+}
+
+.release--current .release__marker {
+  background: var(--color-clay-brown);
+  box-shadow: 0 0 0 4px rgba(160, 96, 61, 0.16);
+}
+
+.release__head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.release__version {
+  font-family: var(--font-heading);
+  font-size: 34px;
+  font-weight: 500;
+  letter-spacing: -0.6px;
+  line-height: 1;
+  color: var(--color-ink-black);
+}
+
+.release__date {
+  font-family: var(--font-body);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-warm-stone);
+}
+
+.release__tag {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--color-paper-white);
+  background: var(--color-clay-brown);
+  padding: 4px 9px;
+}
+
+.release__summary {
+  max-width: 62ch;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--color-olive-gray);
+  margin-bottom: 24px;
+}
+
+.release__group + .release__group {
+  margin-top: 22px;
+}
+
+.release__group-title {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--color-clay-brown);
+  margin-bottom: 10px;
+}
+
+.release__item {
+  position: relative;
+  padding-left: 18px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--color-ink-black);
+  max-width: 68ch;
+}
+
+.release__item + .release__item {
+  margin-top: 8px;
+}
+
+.release__item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 11px;
+  width: 6px;
+  height: 1px;
+  background: var(--color-warm-stone);
+}
+
+.release__item code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.86em;
+  background: rgba(31, 30, 27, 0.06);
+  padding: 2px 6px;
+}
+
+@media (max-width: 640px) {
+  .doc {
+    padding: 64px 0 var(--section-py);
+  }
+
+  .doc__section {
+    margin-top: 44px;
+  }
+
+  .doc-row {
+    grid-template-columns: 1fr;
+  }
+
+  .doc-row__badge {
+    justify-self: start;
+  }
+
+  .doc-perms {
+    grid-template-columns: 1fr;
+  }
+
+  .release {
+    padding-left: 26px;
+  }
+}
