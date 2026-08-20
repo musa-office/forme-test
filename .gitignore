@@ -34,3 +34,7 @@ Thumbs.db
 
 # local backup of .env made during setup
 .env.backup
+
+# agent guidance — internal, not part of what a buyer receives
+CLAUDE.md
+.claude/
