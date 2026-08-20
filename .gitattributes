@@ -1,0 +1,33 @@
+# Line endings
+#
+# The repository stores LF for every text file, and checks out LF everywhere —
+# including Windows. A buyer on macOS or Linux cloning a repo authored on
+# Windows would otherwise get CRLF in their working copy, which shows up as
+# whole-file diffs, noisy `git blame`, and shell scripts that fail with
+# `bad interpreter: /bin/sh^M`.
+#
+# `text=auto` lets git decide what is text; `eol=lf` fixes what it checks out.
+* text=auto eol=lf
+
+# Files that must never be touched by end-of-line conversion. `text=auto`
+# detects most of these correctly, but being explicit costs nothing and a
+# corrupted font or image is a silent, confusing failure.
+*.png     binary
+*.jpg     binary
+*.jpeg    binary
+*.gif     binary
+*.webp    binary
+*.avif    binary
+*.ico     binary
+*.woff    binary
+*.woff2   binary
+*.ttf     binary
+*.otf     binary
+*.pdf     binary
+*.zip     binary
+
+# SVG is text, and benefits from the same normalisation as everything else.
+*.svg     text eol=lf
+
+# Generated: keep it out of diffs and out of language statistics.
+package-lock.json  -diff linguist-generated
